@@ -143,6 +143,22 @@ class ResourcePack:
     def dependencies(self) -> list[str]:
         return decode_strings(self.table.fields.get(PackField.DEPENDENCIES, U32.pack(0)))
 
+    @property
+    def required_features(self) -> list[str]:
+        """Native feature keys that gate this pack, as used for DLC mount packs."""
+        return decode_strings(self.table.fields.get(PackField.REQUIRED_FEATURES, U32.pack(0)))
+
+    def set_required_features(self, features: list[str] | tuple[str, ...]) -> None:
+        """Set a pack's native feature gate independently of launcher metadata."""
+        if not isinstance(features, (list, tuple)) or any(
+            not isinstance(key, str) or not key or "\x00" in key for key in features
+        ):
+            raise ValidationError("Pack feature keys must be nonempty strings")
+        if features:
+            self.table.fields[PackField.REQUIRED_FEATURES] = encode_strings(tuple(dict.fromkeys(features)))
+        else:
+            self.table.fields.pop(PackField.REQUIRED_FEATURES, None)
+
     def verify_roundtrip(self) -> None:
         """Check every supported container layer, not only an opaque pass-through."""
         for _, store in self.stores():

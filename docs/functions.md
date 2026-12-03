@@ -48,7 +48,7 @@ Serialized function: `3:7`. Result: `ACTION`.
 
 ## `actions.for_each`
 
-Execute a body for each list element; iterator depth 0 selects the current item.
+Execute a body for each list element. Nested items append to the iterator array; select them by absolute index from the outermost iterator.
 
 Serialized function: `3:2`. Result: `ACTION`.
 
@@ -90,6 +90,35 @@ Serialized function: `3:468`. Result: `ACTION`.
 |---|---|---|
 | 1 | message | STRING |
 
+## `actions.show_notice`
+
+Show a custom to-do event with localized title, body and icons.
+
+Serialized function: `3:437`. Result: `ACTION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | player | PLAYER |
+| 2 | title | LOCALIZED_STRING_LINK |
+| 3 | body | LOCALIZED_STRING_LINK |
+| 4 | icon | RESOURCE_LINK |
+| 5 | hover_icon | RESOURCE_LINK |
+
+## `actions.show_notice_with_data`
+
+Show a custom to-do event with a variable pool for text substitutions.
+
+Serialized function: `3:520`. Result: `ACTION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | player | PLAYER |
+| 2 | title | LOCALIZED_STRING_LINK |
+| 3 | body | LOCALIZED_STRING_LINK |
+| 4 | icon | RESOURCE_LINK |
+| 5 | hover_icon | RESOURCE_LINK |
+| 6 | variables | VARIABLE_POOL |
+
 ## `actions.when`
 
 Branch explicitly; use nesting to guard potentially invalid references.
@@ -114,6 +143,18 @@ Serialized function: `1:42`. Result: `CONDITION`.
 | 2 | operator | COMPARISON |
 | 3 | right | DIPLOMATIC_STATE_RESOURCE |
 
+## `comparisons.house`
+
+Compare two house references.
+
+Serialized function: `1:37`. Result: `CONDITION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | left | HOUSE |
+| 2 | operator | COMPARISON |
+| 3 | right | HOUSE |
+
 ## `comparisons.integer`
 
 Native Comparison.Integer expression.
@@ -125,6 +166,18 @@ Serialized function: `1:2`. Result: `CONDITION`.
 | 1 | left | INTEGER |
 | 2 | operator | COMPARISON |
 | 3 | right | INTEGER |
+
+## `comparisons.race`
+
+Compare exact race identity.
+
+Serialized function: `1:38`. Result: `CONDITION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | left | RACE |
+| 2 | operator | COMPARISON |
+| 3 | right | RACE |
 
 ## `comparisons.side`
 
@@ -211,6 +264,12 @@ Serialized function: `1:2`. Result: `CONDITION`.
 Read the current round number.
 
 Serialized function: `10:4`. Result: `INTEGER`.
+
+## `core.this_trigger`
+
+Read the current trigger instance.
+
+Serialized function: `47:1`. Result: `TRIGGER`.
 
 ## `diplomacy.player_relation`
 
@@ -322,6 +381,83 @@ Serialized function: `0:19`. Result: `EVENT`.
 |---|---|---|
 | 1 | conditions | DATA_LIST |
 
+## `houses.all`
+
+Read all houses for a list loop.
+
+Serialized function: `29:10`. Result: `VARIABLE_LIST`.
+
+## `houses.is_lord`
+
+Check whether the house belongs to a Lord player.
+
+Serialized function: `12:44`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | house | HOUSE |
+
+## `houses.is_valid`
+
+Check whether a house reference is valid.
+
+Serialized function: `12:43`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | house | HOUSE |
+
+## `houses.iterator`
+
+Read a house from an absolute iterator index, starting at zero.
+
+Serialized function: `68:2`. Result: `HOUSE`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | index | INTEGER |
+
+## `houses.of_player`
+
+Read the house of a player.
+
+Serialized function: `68:5`. Result: `HOUSE`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | player | PLAYER |
+
+## `houses.overlord`
+
+Read the overlord house. Validate the returned reference before using it.
+
+Serialized function: `68:20`. Result: `HOUSE`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | house | HOUSE |
+
+## `houses.side`
+
+Read the side of a house.
+
+Serialized function: `48:15`. Result: `SIDE`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | house | HOUSE |
+
+## `integers.add`
+
+Add two integers.
+
+Serialized function: `10:5`. Result: `INTEGER`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | left | INTEGER |
+| 2 | right | INTEGER |
+
 ## `integers.variable`
 
 Retrieve an Integer value from a variable.
@@ -412,7 +548,7 @@ Serialized function: `12:6`. Result: `BOOLEAN`.
 
 ## `players.iterator`
 
-Read a player from the selected loop depth (0 = current loop).
+Read a player from an absolute iterator slot (0 = outermost active iterator). The historical parameter name is depth.
 
 Serialized function: `42:2`. Result: `PLAYER`.
 
@@ -567,6 +703,16 @@ Serialized function: `71:4`. Result: `RACE`.
 |---|---|---|
 | 1 | player | PLAYER |
 
+## `races.of_unit`
+
+Read the exact race of a unit.
+
+Serialized function: `71:6`. Result: `RACE`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | unit | UNIT |
+
 ## `relations.player`
 
 Retrieve the Relation between two Players.
@@ -593,6 +739,16 @@ Serialized function: `44:5`. Result: `SECTOR`.
 Check if a Side belongs to a Lord Player.
 
 Serialized function: `12:60`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | side | SIDE |
+
+## `sides.is_valid`
+
+Check whether a side reference is valid.
+
+Serialized function: `12:42`. Result: `BOOLEAN`.
 
 | Slot | Parameter | Type |
 |---|---|---|
@@ -637,6 +793,17 @@ Serialized function: `48:9`. Result: `SIDE`.
 | Slot | Parameter | Type |
 |---|---|---|
 | 1 | unit | UNIT |
+
+## `sides.units`
+
+Read units belonging to a side and matching the condition list.
+
+Serialized function: `29:60`. Result: `VARIABLE_LIST`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | side | SIDE |
+| 2 | conditions | DATA_LIST |
 
 ## `sides.variable`
 
@@ -819,6 +986,28 @@ Serialized function: `36:3`. Result: `UNIT_DATA`.
 |---|---|---|
 | 1 | unit | UNIT |
 
+## `units.add_trait`
+
+Add a trait. A removable cosmetic trait can carry hero visual markers.
+
+Serialized function: `3:49`. Result: `ACTION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | unit | UNIT |
+| 2 | trait | RESOURCE_LINK |
+
+## `units.add_upgrade`
+
+Add a unit upgrade. Confirm assignment independently, especially for heroes.
+
+Serialized function: `3:40`. Result: `ACTION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | unit | UNIT |
+| 2 | upgrade | RESOURCE_LINK |
+
 ## `units.entity`
 
 Retrieve an Entity as a Unit.
@@ -828,6 +1017,28 @@ Serialized function: `34:24`. Result: `UNIT`.
 | Slot | Parameter | Type |
 |---|---|---|
 | 1 | entity | ENTITY |
+
+## `units.has_property`
+
+Query a unit property. The result does not report rendered appearance.
+
+Serialized function: `12:32`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | unit | UNIT |
+| 2 | property | RESOURCE_LINK |
+
+## `units.has_trait`
+
+Check whether the unit has the supplied trait.
+
+Serialized function: `12:149`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | unit | UNIT |
+| 2 | trait | RESOURCE_LINK |
 
 ## `units.hit_points`
 
@@ -889,6 +1100,16 @@ Serialized function: `12:35`. Result: `BOOLEAN`.
 |---|---|---|
 | 1 | unit | UNIT |
 
+## `units.iterator`
+
+Read a unit from an absolute iterator index, starting at zero.
+
+Serialized function: `34:2`. Result: `UNIT`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | index | INTEGER |
+
 ## `units.move_points`
 
 Retrieve the number of Move Points a Unit has.
@@ -908,6 +1129,28 @@ Serialized function: `10:34`. Result: `INTEGER`.
 | Slot | Parameter | Type |
 |---|---|---|
 | 1 | unit | UNIT |
+
+## `units.remove_trait`
+
+Remove the supplied trait.
+
+Serialized function: `3:50`. Result: `ACTION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | unit | UNIT |
+| 2 | trait | RESOURCE_LINK |
+
+## `units.remove_upgrade`
+
+Remove a unit upgrade.
+
+Serialized function: `3:41`. Result: `ACTION`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | unit | UNIT |
+| 2 | upgrade | RESOURCE_LINK |
 
 ## `units.set_side`
 
@@ -1064,4 +1307,14 @@ Serialized function: `3:6`. Result: `ACTION`.
 | 1 | pool | VARIABLE_POOL |
 | 2 | name | VARIABLE_NAME |
 | 3 | value | VARIABLE_VALUE |
+
+## `variables.trigger_pool`
+
+Read the variable pool of a trigger instance.
+
+Serialized function: `25:1`. Result: `VARIABLE_POOL`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | trigger | TRIGGER |
 

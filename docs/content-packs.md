@@ -89,6 +89,56 @@ this preview does not have an arbitrary class-plugin compiler or every skill sub
 The low-level container can retain opaque fields of supported enclosing layouts.
 That is preservation, not semantic knowledge or permission to invent class data.
 
+## Override existing resources in a native pack
+
+`ResourceOverride` takes the original and the replacement `ResourceRecord`.
+Keep their class, numeric ID and exact resource URL the same. `PackOverride`
+groups the replacements for one native RPK and declares additional RPKs that
+the host needs to resolve their references. Set `ModProject.pack_overrides`
+for a project with an authored pack, or use
+`ContentProject.set_pack_overrides()` to set the complete list on an existing
+ACP. The setter writes both the native override list and its byte count.
+
+```python
+from aow4modkit import (
+    PackOverride, ResourceHandle, ResourceOverride, add_modularity_provider_unlock,
+)
+
+# category_record is an original record read from the matching game build.
+# provider_record is a provider in the separately registered MY_PROVIDER.RPK.
+provider = ResourceHandle(provider_record.resource_id, provider_record.name)
+replacement = add_modularity_provider_unlock(category_record, source_provider_id, provider)
+project.pack_overrides = (
+    PackOverride("SHARED_MODULARITY.RPK", (
+        ResourceOverride(category_record, replacement),
+    ), dependencies=("MY_PROVIDER.RPK",)),
+)
+```
+
+`add_modularity_provider_unlock()` extends **Unlocked By Providers** on both
+modularity categories and components. It copies the link layout from the
+specified existing provider and preserves filters and other entries. It does
+not register the new provider or emit body meshes, animation or rider links.
+Supply those separately and check the matching native categories and
+components for the body, picker preview, rider rig and unit panel. In More
+Standard Mounts 0.0.27 the category links let the custom provider render.
+Version 0.0.28 used those links with the unadorned armored horse and shared
+rider rig. Version 0.1 also adds the Ice Spider provider to matching lists.
+
+Use an independent provider pack when a native host needs to depend on your
+provider. If the provider pack depends back on that host, even through
+another RPK, the extra ACP dependency can stall startup. The serializer
+rejects direct self-dependencies and has no view of the full runtime pack
+graph. When several mods override the same native resource, include their
+changes in a compatibility review because each override replaces its record
+as a whole.
+
+`ResourcePack.required_features` reads the native pack feature keys.
+`ResourcePack.set_required_features(...)` writes them on an individual RPK.
+More Standard Mounts gates the armored-horse and its provider RPKs with the
+same Thrones of Blood feature key. This is separate from project dependency
+reporting, Steam metadata and the in-game check without the DLC.
+
 ## Compatibility reports for players
 
 Every build writes `COMPATIBILITY.json` and `COMPATIBILITY.txt`, including:

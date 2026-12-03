@@ -63,6 +63,7 @@ class PackField(IntEnum):
     EDITOR_DATA = 23
     PROFILE_29 = 29
     DEPENDENCIES = 30
+    REQUIRED_FEATURES = 34
     PROFILE_35 = 35
     PROFILE_36 = 36
 
@@ -81,13 +82,19 @@ class ProjectField(IntEnum):
     NAME = 21
     DESCRIPTION = 22
     AUTHOR = 23
-    PROFILE_24 = 24
-    PROFILE_25 = 25
+    VERSION_MINOR = 24
+    VERSION_MAJOR = 25
+    PROFILE_24 = VERSION_MINOR  # Compatibility aliases for earlier callers.
+    PROFILE_25 = VERSION_MAJOR
     PACKS = 26
+    TAGS = 28
     THUMBNAIL = 30
     PROFILE_31 = 31
+    PACK_OVERRIDES_SIZE = 37
+    PACK_OVERRIDES = 38
     PROFILE_39 = 39
-    PROFILE_40 = 40
+    BUILD_NUMBER = 40
+    PROFILE_40 = BUILD_NUMBER
     ID = 42
 
 
@@ -140,10 +147,12 @@ class DataType(IntEnum):
     UNIT_DATA = 36
     PLAYER = 42
     SECTOR = 44
+    TRIGGER = 47
     SIDE = 48
     STACK = 49
     STRUCTURE = 50
     PLAYER_RELATION = 55
+    HOUSE = 68
     RACE = 71
     STORY_EVENT = 78
     STORY_EVENT_RESOURCE = 79

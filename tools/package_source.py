@@ -2,10 +2,11 @@
 from pathlib import Path
 import hashlib
 import json
+import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0a4"
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 SOURCE_DIRECTORIES = ("src", "docs", "examples", "tests", "tools")
 ROOT_FILES = ("README.md", "NOTICE.md", "CHANGELOG.md", "pyproject.toml", ".gitignore", "LICENSE")
 EXCLUDED_PARTS = {"__pycache__", "artifacts", "build", "dist", ".git", ".venv"}

@@ -1,23 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "aow4modkit"
-version = "0.1.0a4"
+version = "0.1.0a5"
 description = "Python mod authoring and migration tools for Age of Wonders 4 2.3.x"
 requires-python = ">=3.11"
 readme = "README.md"
-license = {file = "LICENSE"}
-classifiers = ["License :: OSI Approved :: MIT License"]
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Scanix"}]
 dependencies = []
 
 [project.scripts]
 aow4modkit = "aow4modkit.cli:main"
-
-[tool.setuptools]
-license-files = ["LICENSE"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

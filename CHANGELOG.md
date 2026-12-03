@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.1.0a4 - prepared preview, not yet published
+## 0.1.0a5 - prepared pre-release, December 3, 2026
+
+- Expose ACP in-place resource overrides with host-pack dependencies, modularity provider unlock lists, and RPK feature gates. The formats are based on the working More Standard Mounts and Race Keeper Matters packages.
+- Register typed house and unit traversal, cosmetic carrier add/remove operations, trigger variable pools, and to-do notices from the Race Keeper Matters test. Document the verified HIDE and RESTORE scope.
+- Serialize the same deduplicated mod tags into native ACP FTags (field 28) and launcher JSON.
+
+- Allow a separate launcher_thumbnail at .metadata/thumbnail.png while retaining the full native/Workshop thumbnail.
+
+- Serialize the authored mod version into native ACP major/minor/build fields as well as launcher JSON. Two-part releases map to a zero build component.
+- Correct iterator documentation: the native argument selects an absolute outer-to-inner index, despite the historic `depth` name.
+- See the [0.1.0a5 release notes](docs/releases/0.1.0a5.md) for examples and verification scope.
+
+## 0.1.0a4 - public pre-release, November 20, 2026
 
 - Convert supported data from an author's existing RPK into readable public-API Python and continue mod development.
 - Integrated trigger analysis, complete supported RPK export and explicit reference comparison.

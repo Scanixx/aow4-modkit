@@ -1,6 +1,6 @@
 """Reverse signatures, including literal getters emitted by the compiler."""
 from ..constants import DataType as T
-from ..schema import FunctionSpec, Parameter
+from ..schema import FUNCTIONS, FunctionSpec, Parameter
 
 # These three wrappers are implicit in compiler.literal_profiles, rather than
 # public invoke() functions. They are decoded natively, not guessed from names.
@@ -18,9 +18,12 @@ def reverse_signatures(profile):
         entries.setdefault((int(spec.data_type), spec.function_id), []).append(spec)
     result = {}
     for wire, variants in entries.items():
-        variants.sort(key=lambda spec: (spec.name != "comparisons.integer", spec.name))
+        variants.sort(key=lambda spec: (spec.name != "comparisons.integer", spec.name not in FUNCTIONS, spec.name))
         chosen = variants[0]
-        if any(spec.parameters != chosen.parameters for spec in variants):
+        # A local schema can name the same wire slots differently. Reverse
+        # export uses the chosen signature's names and the original slot order.
+        types = tuple(parameter.data_type for parameter in chosen.parameters)
+        if any(tuple(parameter.data_type for parameter in spec.parameters) != types for spec in variants):
             raise ValueError(f"Inconsistent reverse signature aliases: {wire}")
         result[wire] = chosen, tuple(spec.name for spec in variants[1:])
     # Only the setup counterparts already emitted by the supported compiler.

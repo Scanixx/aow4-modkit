@@ -18,12 +18,12 @@ from .constants import DataType
 from .errors import ValidationError
 from .expressions import Expr, ResourceLink, ResourceRef, OwnedResourceRef
 from .resources import ResourceDefinition, ResourceContext
-from .formats.acp import ContentProject
+from .formats.acp import ContentProject, PackOverride
 from .formats.rpk import ResourcePack
 from .localization import compile_messages
 from .profiles import GameProfile, DEFAULT_PROFILE
 
-TOOL_VERSION = "0.1.0a4"
+TOOL_VERSION = "0.1.0a5"
 
 
 def _json(value) -> bytes:
@@ -78,6 +78,8 @@ class ModProject:
     workshop_description: str = ""
     workshop_id: str | None = None
     profile: GameProfile = DEFAULT_PROFILE
+    launcher_thumbnail: Path | None = None
+    pack_overrides: tuple[PackOverride, ...] = ()
 
     def add_trigger(self, trigger: Trigger) -> None:
         """Register an owned trigger; duplicate keys are rejected during planning."""
@@ -223,9 +225,21 @@ class ModProject:
                 raise ValidationError("Thumbnail dimensions are outside supported bounds")
             thumbnail_name = "thumbnail.png"
             files[thumbnail_name] = files[".metadata/thumbnail.png"] = raw
+        if self.launcher_thumbnail is not None:
+            launcher_path = Path(self.launcher_thumbnail)
+            raw = launcher_path.read_bytes() if launcher_path.is_file() else b""
+            if len(raw) < 24 or raw[:8] != b"\x89PNG\r\n\x1a\n":
+                raise ValidationError("Launcher thumbnail must be an existing PNG")
+            if any(not 0 < n <= 16384 for n in struct.unpack_from(">II", raw, 16)):
+                raise ValidationError("Launcher thumbnail dimensions are outside supported bounds")
+            files[".metadata/thumbnail.png"] = raw
         acp = ContentProject.create(namespace=self.namespace or self.folder.upper(), name=self.name, description=self.description,
                                     author=self.author, mod_id=mod_id, packs=[pack_name], thumbnail=thumbnail_name,
+                                    version=self.version,
+                                    tags=self.tags,
                                     profile=self.profile)
+        if self.pack_overrides:
+            acp.set_pack_overrides(self.pack_overrides)
         acp_bytes = acp.write()
         if ContentProject.read(acp_bytes, profile=self.profile).write() != acp_bytes:
             raise ValidationError("Generated ACP failed its round-trip check")

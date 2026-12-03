@@ -18,6 +18,7 @@ Important optional project fields:
 | `description`, `tags` | Launcher metadata |
 | `messages` | Singular English localization entries |
 | `thumbnail` | Existing PNG path; source-relative paths are recommended |
+| `pack_overrides` | Replace existing records in native RPKs via the ACP, with optional host dependencies |
 | `requires` | Explicit DLC requirements in addition to used-reference requirements |
 | `compatibility_notes` | Author notes copied to the compatibility report |
 | `readme`, `release_notes`, `workshop_description` | Text files beside the installable folder |
@@ -29,6 +30,8 @@ project UUID. Resource index URLs are rebuilt for the current order.
 
 For `add_resource`, owned references, pinned IDs, player loops and persistent
 variables, see [ascension recipes](ascension-recipes.md).
+For native RPK overrides, provider unlocks and pack DLC gates, see
+[content packs](content-packs.md#override-existing-resources-in-a-native-pack).
 
 ## Expressions
 
@@ -48,6 +51,28 @@ Wrappers validate parameter types at construction, and the compiler validates
 them again. `players.is_ai(core.current_round())` is rejected before file output.
 Resource kinds are checked when catalogs declare them, but raw links alone do
 not prove engine class semantics.
+
+### Vassal scans and reversible cosmetic carriers
+
+The [function reference](functions.md) lists the signatures exposed via
+`invoke()` for house and unit traversal. Loop over `houses.all`, validate
+each house and its overlord, and compare the overlord to `houses.of_player`.
+Use `houses.side` and `sides.units` for the target vassals, then compare
+`races.of_unit` with the player's founding race and filter out dead units.
+Use absolute iterator indices for nested player, house and unit loops.
+
+Race Keeper Matters 0.0.17 verified a reversible cosmetic marker on 72 vassal
+units, including 12 heroes. It attached a dedicated upgrade to ordinary units
+and a dedicated trait to heroes, then removed those same resources to restore
+the appearance. The split-pack visual override uses the marker to gate only
+the graphic. The recipe leaves native transformations and bonuses in their
+existing records. The test confirmed the rendered appearance after restoration.
+Bonus totals and recruitable heroes were outside that test's verification.
+
+`units.has_trait` and `units.has_property` check assignments. Reading
+spellbook eye visibility or an evaluated graphics provider list from a trigger
+remains unverified. The registered functions support explicit HIDE and RESTORE
+logic with a caller-provided mode.
 
 ## Events and context
 

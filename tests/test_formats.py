@@ -4,12 +4,31 @@ from uuid import UUID
 
 from aow4modkit.constants import ClassId, ProjectField
 from aow4modkit.errors import FormatError, ValidationError
-from aow4modkit.formats.binary import FieldTable, encode_string, decode_string
-from aow4modkit.formats.acp import ContentProject
+from aow4modkit.formats.binary import FieldTable, encode_string, decode_string, decode_strings
+from aow4modkit.formats.acp import ContentProject, native_version_components
 from aow4modkit.formats.rpk import ResourcePack, ResourceRecord
 
 
 class FormatTests(unittest.TestCase):
+    def test_native_project_tags_are_serialized_and_deduplicated(self):
+        project = ContentProject.create(namespace="TAGS", name="Tags", description="",
+            author="Tester", mod_id=UUID(int=1), packs=[], tags=("Mod", "Spells", "Diplomacy", "Mod"))
+        self.assertEqual(decode_strings(project.table.fields[ProjectField.TAGS]), ["Mod", "Spells", "Diplomacy"])
+
+    def test_native_version_components(self):
+        for text, expected in (("0.0.7", (0, 0, 7)), ("0.15", (0, 15, 0)),
+                               ("0.4", (0, 4, 0)), ("1.2.3", (1, 2, 3)),
+                               ("0.1.0a4", (0, 1, 0))):
+            with self.subTest(text=text):
+                self.assertEqual(native_version_components(text), expected)
+                project = ContentProject.create(namespace="VERSIONTEST", name="Version test", description="",
+                    author="Tester", mod_id=UUID(int=1), packs=[], version=text)
+                self.assertEqual(tuple(struct.unpack("<I", project.table.fields[field])[0] for field in (
+                    ProjectField.VERSION_MAJOR, ProjectField.VERSION_MINOR, ProjectField.BUILD_NUMBER)), expected)
+        for text in ("1.2.3.4", "garbage", "1", "-1.2", "0.2147483648"):
+            with self.subTest(text=text), self.assertRaises(ValidationError):
+                native_version_components(text)
+
     def test_noncanonical_directory_and_unknown_payload_survive(self):
         # Directory lists field 9 before field 2; payload order is the reverse.
         raw = bytes([2, 9, 2, 2, 0]) + b"ab" + b"\x00opaque\xff"

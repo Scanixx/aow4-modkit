@@ -7,9 +7,14 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+import struct
+import zlib
 
 from aow4modkit import ModProject, Trigger, actions, events, build, ValidationError
 from aow4modkit.cli import main, inspect_file
+from aow4modkit.formats.acp import ContentProject
+from aow4modkit.constants import ProjectField
+from aow4modkit.formats.binary import decode_strings
 
 
 def project():
@@ -20,6 +25,23 @@ def project():
 
 
 class BuildTests(unittest.TestCase):
+    def test_launcher_preview_can_differ_from_workshop_without_overwriting_it(self):
+        def png(rgb):
+            def chunk(kind, data):
+                return struct.pack(">I", len(data))+kind+data+struct.pack(">I", zlib.crc32(kind+data))
+            return (b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR", struct.pack(">IIBBBBB",1,1,8,2,0,0,0))+
+                    chunk(b"IDAT", zlib.compress(b"\x00"+rgb))+chunk(b"IEND", b""))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            square, wide = root/"square.png", root/"wide.png"
+            square.write_bytes(png(b"\xff\x00\x00"))
+            wide.write_bytes(png(b"\x00\x00\xff"))
+            p = project()
+            p.thumbnail, p.launcher_thumbnail = square, wide
+            files = p.plan()["files"]
+            self.assertEqual(files["thumbnail.png"], square.read_bytes())
+            self.assertEqual(files[".metadata/thumbnail.png"], wide.read_bytes())
+
     def test_whole_package_and_reproducibility(self):
         p = project()
         with tempfile.TemporaryDirectory() as folder:
@@ -30,6 +52,10 @@ class BuildTests(unittest.TestCase):
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
                 metadata = json.loads(archive.read("PackageExample/.metadata/metadata.json"))
                 self.assertEqual(metadata["tags"], ["Mod", "Spells", "Units", "Abilities"])
+                acp = ContentProject.read(archive.read("PackageExample/PackageExample.acp"))
+                self.assertEqual(decode_strings(acp.table.fields[ProjectField.TAGS]), metadata["tags"])
+                self.assertEqual(tuple(int.from_bytes(acp.table.fields[f], "little") for f in (
+                    ProjectField.VERSION_MAJOR, ProjectField.VERSION_MINOR, ProjectField.BUILD_NUMBER)), (0, 1, 0))
                 catalog = gettext.GNUTranslations(io.BytesIO(archive.read("PackageExample/Language/packageexample.mo")))
                 self.assertEqual(catalog.gettext("EXAMPLE@NAME"), "Ĺ˝luĹĄouÄŤkĂ˝")
                 manifest = json.loads(archive.read("manifest.json"))

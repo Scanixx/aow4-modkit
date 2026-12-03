@@ -13,10 +13,13 @@ projects whose authors have given you permission to adapt them. Preserve their
 credits and license notices. Converting a mod does not change ownership of its
 content or the terms under which it may be shared.
 
-Prepared preview version: **0.1.0a4**, adding readable analysis and Python
-conversion for supported RPK resources and scripts. See the
-[release notes](docs/releases/0.1.0a4.md). The current public release remains
-**0.1.0a3**; this update has not been published.
+Current public preview: **[0.1.0a4](https://github.com/Scanixx/aow4-modkit/releases/tag/v0.1.0a4)**, published November 20, 2026.
+This version adds readable analysis and Python conversion for supported RPK
+resources and scripts. See the [release notes](docs/releases/0.1.0a4.md).
+
+Prepared preview **0.1.0a5** adds native resource overrides, modularity provider
+unlocks, per-pack DLC gates, and typed vassal and unit operations. See the
+[0.1.0a5 release notes](docs/releases/0.1.0a5.md).
 
 Write named Python definitions, validate them, and build a mod folder and ZIP
 containing native ACP/RPK data. Python runs during the build, **not in the game**.
@@ -112,11 +115,11 @@ See [provenance and distribution status](NOTICE.md).
 ## Public release
 
 - Repository: [Scanixx/aow4-modkit](https://github.com/Scanixx/aow4-modkit)
-- Current public preview: [v0.1.0a3](https://github.com/Scanixx/aow4-modkit/releases/tag/v0.1.0a3), published November 20, 2026.
+- Current public preview: [v0.1.0a4](https://github.com/Scanixx/aow4-modkit/releases/tag/v0.1.0a4), published November 20, 2026.
 - All four release assets were downloaded without authentication and matched
   the prepared local files: wheel, source ZIP and their SHA-256 files.
 
-Local documentation was updated after publication. The published 0.1.0a3
+Local documentation was updated after publication. The published 0.1.0a3 and 0.1.0a4
 archives are retained unchanged; documentation updates are not automatically
 committed or pushed.
 
