@@ -32,6 +32,8 @@ For `add_resource`, owned references, pinned IDs, player loops and persistent
 variables, see [ascension recipes](ascension-recipes.md).
 For native RPK overrides, provider unlocks and pack DLC gates, see
 [content packs](content-packs.md#override-existing-resources-in-a-native-pack).
+For figure scale, settings links, and dependency checks, see
+[dismounted figures](dismounted-figures.md).
 
 ## Expressions
 

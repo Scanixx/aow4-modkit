@@ -99,6 +99,19 @@ for a project with an authored pack, or use
 `ContentProject.set_pack_overrides()` to set the complete list on an existing
 ACP. The setter writes both the native override list and its byte count.
 
+Use `ContentProject.read_pack_overrides()` to edit an existing list. It
+returns the host filenames, additional dependencies, replacement records and
+feature IDs. Each original record carries only the identity available from
+the ACP. Read the corresponding native RPK when you need the original payload.
+
+Use `with_form_trait_cost(trait, 0)` to return a native form trait record
+with an explicit zero point cost. The API writes a signed 32-bit integer to
+field 6 of the race trait class (`0x473533`) and preserves its identity,
+category and other fields. Native Flaws use negative costs. No Mount 0.1.12
+was verified in the faction designer with zero cost under Utility and after
+saving and reopening a faction. Field 14 is separate from cost. Changing or
+omitting it hid No Mount in the designer.
+
 ```python
 from aow4modkit import (
     PackOverride, ResourceHandle, ResourceOverride, add_modularity_provider_unlock,
@@ -125,13 +138,25 @@ Standard Mounts 0.0.27 the category links let the custom provider render.
 Version 0.0.28 used those links with the unadorned armored horse and shared
 rider rig. Version 0.1 also adds the Ice Spider provider to matching lists.
 
+For an existing category exclusion list, use
+`add_modularity_provider_exclusion(category, source_provider_id, provider)`.
+It preserves the category's unlock list. For example, No Mount uses a scoped
+provider in the exclusion lists of mount categories, while More Standard
+Mounts adds cosmetic providers to the unlock lists of the same categories.
+
 Use an independent provider pack when a native host needs to depend on your
 provider. If the provider pack depends back on that host, even through
-another RPK, the extra ACP dependency can stall startup. The serializer
-rejects direct self-dependencies and has no view of the full runtime pack
-graph. When several mods override the same native resource, include their
+another RPK, the extra ACP dependency can stall startup. To inspect an ACP's
+host dependencies, use `ContentProject.inspect_pack_overrides()`. Its return
+values also list the overridden resource IDs for checking overlaps. Pass the
+host dependencies and the RPK dependency lists to
+`find_pack_dependency_cycle()`. The result covers the graph supplied to the
+check. When several mods override the same native resource, include their
 changes in a compatibility review because each override replaces its record
 as a whole.
+
+See [dismounted figures](dismounted-figures.md) for a dependency check and the
+lessons from splitting No Mount into its own project.
 
 `ResourcePack.required_features` reads the native pack feature keys.
 `ResourcePack.set_required_features(...)` writes them on an individual RPK.

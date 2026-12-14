@@ -1,6 +1,7 @@
 import unittest
 
-from aow4modkit import ModProject, Trigger, actions, core, events, players, races, ValidationError
+from aow4modkit import ModProject, Trigger, actions, core, events, invoke, players, races, ValidationError
+from aow4modkit.analysis import decode_pack, walk_nodes
 from aow4modkit.constants import ClassId, NodeField
 from aow4modkit.formats.binary import FieldTable
 from aow4modkit.formats.rpk import ResourcePack
@@ -44,6 +45,32 @@ class AuthoringTests(unittest.TestCase):
             actions.when(players.is_valid(player), then=[
                 actions.when(players.is_ai(player), then=[actions.log("AI")])])]))
         self.assertTrue(p.plan()["files"])
+
+    def test_wonder_owner_lookup_emits_native_functions(self):
+        position = invoke("positions.special_operation", special_operation=invoke("spells.triggering"))
+        sector = invoke("sectors.hex_pos", hex_pos=position)
+        structure = invoke("structures.sector", sector=sector)
+        owner_side = invoke("sides.sector", sector=sector)
+        owner = invoke("players.side", side=owner_side)
+        p = project()
+        p.add_trigger(Trigger("wonder", [events.new_turn()], [
+            actions.when(invoke("structures.is_valid", structure=structure), then=[
+                actions.when(invoke("structures.is_landmark", structure=structure), then=[
+                    actions.when(invoke("structures.is_explored", structure=structure), then=[
+                        actions.when(invoke("players.is_defeated", player=owner), then=[
+                            actions.log("Defeated wonder owner"),
+                        ]),
+                    ]),
+                ]),
+            ]),
+        ]))
+        scripts = decode_pack(p.plan()["files"]["Packs/example.rpk"]).scripts
+        emitted = {
+            (node.data_type, node.function_id)
+            for script in scripts for phase in script.phases.values()
+            for node in walk_nodes(phase)
+        }
+        self.assertTrue({(50, 6), (48, 7), (12, 97), (12, 161), (12, 7)} <= emitted)
 
     def test_stable_keys_keep_ids_when_reordered(self):
         a = Trigger("a", [events.new_turn()], [actions.log("a")])

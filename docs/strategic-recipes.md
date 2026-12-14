@@ -37,13 +37,36 @@ exists = invoke("variables.exists", pool=pool, name=variables.name("DONE"))
 ```
 
 `invoke(function_name, **arguments)` validates names, arity and expression types.
-Python keyword order does not change native argument slots. The complete
-registry has 105 named entries, including two integer-comparison names for the
-same native signature. See [the generated reference](functions.md).
+Python keyword order does not change native argument slots. See
+[the generated reference](functions.md) for all registered names and signatures.
 
 Expression reuse is build-time reuse only. Every occurrence produces fresh
 native nodes, so storing an expression in a Python variable does not cache its
 live result during gameplay.
+
+## Cleared, unannexed Ancient Wonders
+
+`structures.domain_structure` reads the domain's city or outpost. A sector can
+have a current owner even when this lookup has no result. Donate Spell 0.17
+uses the following fallback when the cast is outside a city or outpost domain.
+
+| API function | Role |
+|---|---|
+| `structures.sector(sector=...)` | Resolve the sector's home structure. Validate the reference with `structures.is_valid` before using it. |
+| `structures.is_landmark(structure=...)` | Require an Ancient Wonder's landmark structure. |
+| `structures.is_explored(structure=...)` | Check the structure's explored state separately from ownership. |
+| `sides.sector(sector=...)` | Read the current province owner for this fallback, including after a sale. |
+| `players.is_defeated(player=...)` | Exclude defeated recipients after resolving and validating the player. |
+
+For a delayed action such as a unit picker, capture the landmark and recipient
+side when the spell is cast. At confirmation, verify the same landmark and
+current owner and recheck visibility, the formal alliance and player status.
+If the sector changes hands while the picker is open, reject that selection.
+A subsequent cast can resolve the new owner.
+
+The author verified the cleared, unannexed Wonder path in-game in Donate Spell
+0.17. A sale between allies and a sale during the picker were also covered by
+offline fixtures with explicit ownership lookup results.
 
 ## Embedded scripts and choices
 

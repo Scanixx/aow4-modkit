@@ -23,7 +23,7 @@ from .formats.rpk import ResourcePack
 from .localization import compile_messages
 from .profiles import GameProfile, DEFAULT_PROFILE
 
-TOOL_VERSION = "0.1.0a5"
+TOOL_VERSION = "0.1.0a6"
 
 
 def _json(value) -> bytes:

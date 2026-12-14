@@ -1,4 +1,4 @@
-"""Provider unlock lists used by mount category and component records."""
+"""Provider lists used by modularity categories and components."""
 from .errors import ValidationError
 from .expressions import ResourceHandle
 from .formats.binary import FieldTable, U32, U64, encode_string
@@ -9,6 +9,8 @@ _UNLOCK_FIELD = {
     0x40112E8: 2,  # Modularity: Component
     0x40112EB: 0,  # Modularity: Category
 }
+_CATEGORY = 0x40112EB
+_CATEGORY_EXCLUSION_FIELD = 1
 
 
 def add_modularity_provider_unlock(
@@ -20,11 +22,30 @@ def add_modularity_provider_unlock(
     Apply separately to each native category and component the new provider needs.
     """
     field = _UNLOCK_FIELD.get(record.class_id)
-    if field is None or not isinstance(provider, ResourceHandle):
-        raise ValidationError("Expected a modularity category or component and a provider ResourceHandle")
+    if field is None:
+        raise ValidationError("Expected a modularity category or component")
+    return _append_provider(record, field, source_provider_id, provider)
+
+
+def add_modularity_provider_exclusion(
+    record: ResourceRecord, source_provider_id: int, provider: ResourceHandle,
+) -> ResourceRecord:
+    """Append a provider to an existing modularity category's exclusion list.
+
+    The source provider supplies the native handle layout. The returned
+    category keeps its identity, unlock list and other fields.
+    """
+    if record.class_id != _CATEGORY:
+        raise ValidationError("Expected a modularity category")
+    return _append_provider(record, _CATEGORY_EXCLUSION_FIELD, source_provider_id, provider)
+
+
+def _append_provider(record, field, source_provider_id, provider):
+    if not isinstance(provider, ResourceHandle):
+        raise ValidationError("Expected a provider ResourceHandle")
     values = record.class_fields()
     if field not in values.fields:
-        raise ValidationError("Record has no provider unlock list to extend")
+        raise ValidationError("Record has no provider list at the requested field")
     raw_list = values.fields[field]
     handles = ResourceHandleList.decode(raw_list).handles
     source_indices = [index for index, handle in enumerate(handles) if handle.resource_id == source_provider_id]

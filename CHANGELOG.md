@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+## 0.1.0a6 - preview, December 14, 2026
+
+- Add category provider exclusions, read-only ACP override inspection, and an opt-in RPK dependency cycle check.
+- Add targeted edits for strategic Figure scale and canonical Figure Settings links.
+- Add `with_form_trait_cost()` for explicit signed point costs, including zero and negative costs.
+- Register sector ownership, sector home structure, landmark and explored checks, and player defeat checks. Document the cleared Ancient Wonder targeting flow tested in Donate Spell 0.17.
+- Read typed ACP overrides with the replacement record, original identity and host dependencies.
+- Recognize additional native RPK store headers observed in the 2.3 game data without changing the default written header.
+- Document mount preview scoping, standalone pack migration, and the audio and inspection findings from No Mount Form Trait.
+
+See the [0.1.0a6 release notes](docs/releases/0.1.0a6.md) for examples and verification scope.
+
 ## 0.1.0a5 - prepared pre-release, December 3, 2026
 
 - Expose ACP in-place resource overrides with host-pack dependencies, modularity provider unlock lists, and RPK feature gates. The formats are based on the working More Standard Mounts and Race Keeper Matters packages.

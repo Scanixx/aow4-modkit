@@ -5,10 +5,20 @@ import unittest
 
 from aow4modkit import DEFAULT_PROFILE, ModProject, Trigger, actions, events, FormatError, ValidationError
 from aow4modkit.drift import snapshot, compare_snapshots
-from aow4modkit.formats.rpk import ResourcePack
+from aow4modkit.formats.rpk import ContentStore, ResourcePack
 
 
 class ProfileTests(unittest.TestCase):
+    def test_native_store_header_is_preserved_and_unknown_header_rejected(self):
+        pack = ResourcePack.create("TEST.RPK", [])
+        _, store = next(pack.stores())
+        raw = store.write()
+        observed_header = bytes.fromhex("74010004023200330443000000")
+        observed = observed_header + raw[len(observed_header):]
+        self.assertEqual(ContentStore.read(observed).write(), observed)
+        with self.assertRaises(FormatError):
+            ContentStore.read(b"\xff" + observed[1:])
+
     def test_explicit_profile_controls_wire_header(self):
         # Synthetic profile is a test fixture, not a claim about a future game.
         synthetic = replace(DEFAULT_PROFILE, key="test-only", rpk_signature=b"RPK\x00TEST")

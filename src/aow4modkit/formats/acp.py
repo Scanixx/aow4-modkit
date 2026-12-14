@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from uuid import UUID
 import re
 
-from .binary import FieldTable, U32, decode_string, encode_string, encode_strings
+from .binary import FieldTable, U32, U64, decode_string, decode_strings, encode_string, encode_strings
 from .rpk import ResourceRecord
 from ..constants import ProjectField, ResourceField
 from ..errors import FormatError, ValidationError
@@ -38,6 +38,27 @@ class ResourceOverride:
             2: U32.pack(self.feature_id),
             3: original_url,
         })
+
+    @classmethod
+    def decode(cls, raw: bytes) -> "ResourceOverride":
+        """Recover the replacement and the original's stored identity."""
+        resource = ResourceRecord.read(raw)
+        if resource.class_id != RESOURCE_OVERRIDE_CLASS:
+            raise FormatError("Unexpected ACP resource override class")
+        try:
+            fields = resource.class_fields().fields
+            replacement = ResourceRecord.read(fields[1])
+            original_url = fields[3]
+            if len(fields[2]) != U32.size:
+                raise FormatError("ACP resource override feature must occupy four bytes")
+            feature, = U32.unpack(fields[2])
+        except KeyError as exc:
+            raise FormatError("ACP resource override is missing a required field") from exc
+        original = ResourceRecord(replacement.class_id, FieldTable({
+            ResourceField.ID: U64.pack(replacement.resource_id),
+            ResourceField.URL: original_url,
+        }))
+        return cls(original, replacement, feature)
 
 
 def _modification_record(class_id: int, fields: dict[int, bytes]) -> bytes:
@@ -80,6 +101,29 @@ class PackOverride:
             3: encode_strings(dependencies),
         })
 
+    @classmethod
+    def decode(cls, raw: bytes) -> "PackOverride":
+        pack = ResourceRecord.read(raw)
+        if pack.class_id != PACK_OVERRIDE_CLASS:
+            raise FormatError("Unexpected ACP pack override class")
+        try:
+            fields = pack.class_fields().fields
+            entries = FieldTable.read(FieldTable.read(fields[2]).fields[1])
+            deps = tuple(decode_strings(fields[3])) if 3 in fields else ()
+            return cls(decode_string(fields[1]),
+                       tuple(ResourceOverride.decode(value) for value in entries.fields.values()), deps)
+        except KeyError as exc:
+            raise FormatError("ACP pack override is missing a required field") from exc
+
+
+@dataclass(frozen=True)
+class PackOverrideInfo:
+    """The host, native records and dependencies named by a serialized override."""
+
+    pack: str
+    resource_ids: tuple[int, ...]
+    dependencies: tuple[str, ...]
+
 
 def native_version_components(version: str) -> tuple[int, int, int]:
     """Map release text to ACP's integer major/minor/build fields.
@@ -114,6 +158,26 @@ class ContentProject:
 
     def write(self) -> bytes:
         return self.prefix + self.table.write()
+
+    def read_pack_overrides(self) -> tuple[PackOverride, ...]:
+        """Read replacements and dependencies. Originals carry only stored identity."""
+        payload = self.table.fields.get(ProjectField.PACK_OVERRIDES)
+        if payload is None:
+            return ()
+        size = self.table.fields.get(ProjectField.PACK_OVERRIDES_SIZE)
+        if size is not None and size != U32.pack(len(payload)):
+            raise FormatError("ACP pack override size does not match its payload")
+        try:
+            patches = FieldTable.read(FieldTable.read(payload).fields[1])
+        except KeyError as exc:
+            raise FormatError("ACP override data is missing a required field") from exc
+        return tuple(PackOverride.decode(raw) for raw in patches.fields.values())
+
+    def inspect_pack_overrides(self) -> tuple[PackOverrideInfo, ...]:
+        """Read the override inventory without requiring original game records."""
+        return tuple(PackOverrideInfo(
+            patch.pack, tuple(row.replacement.resource_id for row in patch.replacements), patch.dependencies,
+        ) for patch in self.read_pack_overrides())
 
     def set_pack_overrides(self, overrides: tuple[PackOverride, ...]) -> None:
         """Replace the ACP override list and update its recorded byte size together."""

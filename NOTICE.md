@@ -1,9 +1,8 @@
 # Provenance and distribution status
 
 This is an unofficial toolkit for Age of Wonders 4.
-Preview [0.1.0a4](https://github.com/Scanixx/aow4-modkit/releases/tag/v0.1.0a4) was published on November 20, 2026.
-All four release assets were anonymously downloaded and matched their prepared SHA-256 hashes.
-The previous 0.1.0a3 release remains available unchanged.
+See the [GitHub releases](https://github.com/Scanixx/aow4-modkit/releases)
+for the current preview, earlier releases and distribution checksums.
 Repository: [Scanixx/aow4-modkit](https://github.com/Scanixx/aow4-modkit). It is not affiliated with or endorsed by Triumph Studios or Paradox.
 
 The implementation is extracted and rewritten from locally authored tools used

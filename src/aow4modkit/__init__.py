@@ -16,7 +16,7 @@ from .compatibility import DlcRequirement, TARGET_GAME_SERIES
 from .errors import ModKitError, FormatError, ValidationError
 from .profiles import GameProfile, DEFAULT_PROFILE, get_profile
 
-__version__ = "0.1.0a5"
+__version__ = "0.1.0a6"
 __all__ = ["ModProject", "Trigger", "Expr", "ResourceRef", "ContentCatalog",
            "DlcRequirement", "TARGET_GAME_SERIES", "actions", "conditions", "core",
            "events", "players", "races", "build", "BuildResult",
@@ -36,6 +36,12 @@ __all__ += ["ResourceHandleList", "EmptyTextContext", "StrategicTargeterBinding"
     "AtlasRenderParameters", "TextureAtlasRegion"]
 from .text_contexts import TextContext, TextContextStyle, TextSubstitution
 __all__ += ["TextContext", "TextContextStyle", "TextSubstitution"]
-from .formats.acp import PackOverride, ResourceOverride
-from .modularity import add_modularity_provider_unlock
-__all__ += ["PackOverride", "ResourceOverride", "add_modularity_provider_unlock"]
+from .formats.acp import PackOverride, PackOverrideInfo, ResourceOverride
+from .modularity import add_modularity_provider_exclusion, add_modularity_provider_unlock
+from .figures import with_figure_settings, with_strategic_figure_scale
+from .form_traits import with_form_trait_cost
+from .dependencies import find_pack_dependency_cycle
+__all__ += ["PackOverride", "PackOverrideInfo", "ResourceOverride",
+            "add_modularity_provider_exclusion", "add_modularity_provider_unlock",
+            "with_figure_settings", "with_strategic_figure_scale", "with_form_trait_cost",
+            "find_pack_dependency_cycle"]

@@ -3,8 +3,9 @@ import unittest
 from uuid import UUID
 
 from aow4modkit import (
-    DEFAULT_PROFILE, ModProject, PackOverride, ResourceHandle, ResourceOverride,
-    Trigger, ValidationError, actions, add_modularity_provider_unlock, events, invoke,
+    DEFAULT_PROFILE, FormatError, ModProject, PackOverride, PackOverrideInfo, ResourceHandle, ResourceOverride,
+    Trigger, ValidationError, actions, add_modularity_provider_exclusion, add_modularity_provider_unlock,
+    events, find_pack_dependency_cycle, invoke,
 )
 from aow4modkit.analysis.signatures import reverse_signatures
 from aow4modkit.constants import DataType, ProjectField, ResourceField
@@ -37,6 +38,49 @@ class ModularityTests(unittest.TestCase):
                     with self.assertRaises(ValidationError):
                         add_modularity_provider_unlock(original, 99, mod)
 
+    def test_category_exclusion_preserves_the_mount_unlock_list(self):
+        native = ResourceHandle(10, "Native dismount provider")
+        mod = ResourceHandle(11, "Mod dismount provider")
+        mount = ResourceHandle(12, "Mount provider")
+        for compact in (True, False):
+            with self.subTest(compact=compact):
+                original = ResourceRecord.create(0x40112EB, 20, "Category: Mount", 0, {
+                    0x40112EB: FieldTable({
+                        0: ResourceHandleList((mount,)).encode(),
+                        1: ResourceHandleList((native,), compact).encode(),
+                        90: b"opaque",
+                    }).write(),
+                })
+                replacement = add_modularity_provider_exclusion(original, native.resource_id, mod)
+                self.assertEqual(replacement.resource_id, original.resource_id)
+                old_fields = original.class_fields().fields
+                new_fields = replacement.class_fields().fields
+                self.assertEqual({key for key in old_fields if old_fields[key] != new_fields[key]}, {1})
+                self.assertEqual(ResourceHandleList.decode(new_fields[1]), ResourceHandleList((native, mod), compact))
+                self.assertEqual(add_modularity_provider_exclusion(replacement, native.resource_id, mod).write(),
+                                 replacement.write())
+                with self.assertRaises(ValidationError):
+                    add_modularity_provider_exclusion(replacement, native.resource_id, ResourceHandle(11, "Conflict"))
+        with self.assertRaises(ValidationError):
+            add_modularity_provider_exclusion(ResourceRecord.create(0x40112E8, 21, "Component", 0, {}), 10, mod)
+
+    def test_cycle_includes_native_edges_and_acp_host_dependencies(self):
+        dependencies = {
+            "mod_scope.rpk": ["Settings_Figures.RPK", "Skin.CLB"],
+            "SETTINGS_FIGURES.RPK": ["Native_Host.rpk"],
+            "Native_Host.rpk": [],
+        }
+        added = {"native_host.RPK": ["MOD_SCOPE.RPK"]}
+        self.assertEqual(find_pack_dependency_cycle(dependencies, roots=["mod_scope.rpk"]), ())
+        cycle = find_pack_dependency_cycle(dependencies, added, roots=["mod_scope.rpk"])
+        self.assertEqual(cycle[0], cycle[-1])
+        self.assertEqual(set(zip(cycle, cycle[1:])), {
+            ("MOD_SCOPE.RPK", "SETTINGS_FIGURES.RPK"),
+            ("SETTINGS_FIGURES.RPK", "NATIVE_HOST.RPK"),
+            ("NATIVE_HOST.RPK", "MOD_SCOPE.RPK"),
+        })
+        self.assertEqual(find_pack_dependency_cycle(dependencies, added, roots=["unrelated.rpk"]), ())
+
     def test_project_serializes_native_record_replacement_and_dependencies(self):
         original = ResourceRecord.create(100, 1, "Original", 3, {100: FieldTable({1: b"a"}).write()})
         replacement = ResourceRecord.read(original.write())
@@ -45,6 +89,13 @@ class ModularityTests(unittest.TestCase):
         project = ModProject("Test", "Test", "0.1", "Tester", UUID(int=1), pack_overrides=(override,))
         project.add_trigger(Trigger("example", events=[events.new_turn()], actions=[actions.log("Example")]))
         acp = ContentProject.read(project.plan()["files"]["Test.acp"])
+        self.assertEqual(acp.inspect_pack_overrides(), (
+            PackOverrideInfo("HOST.RPK", (1,), ("PROVIDER.RPK",)),
+        ))
+        decoded, = acp.read_pack_overrides()
+        self.assertEqual(decoded.replacements[0].original.resource_id, original.resource_id)
+        self.assertEqual(decoded.replacements[0].replacement.write(), replacement.write())
+        self.assertEqual(decoded.encode(), override.encode())
         payload = acp.table.fields[ProjectField.PACK_OVERRIDES]
         self.assertEqual(acp.table.fields[ProjectField.PACK_OVERRIDES_SIZE], U32.pack(len(payload)))
         pack = ResourceRecord.read(FieldTable.read(FieldTable.read(payload).fields[1]).fields[0])
@@ -64,7 +115,11 @@ class ModularityTests(unittest.TestCase):
             acp.set_pack_overrides((replace(override, dependencies=("HOST.rpk",)),))
         with self.assertRaises(ValidationError):
             ResourceOverride(replacement, ResourceRecord.create(100, 1, "Moved", 4, {})).encode()
+        acp.table.fields[ProjectField.PACK_OVERRIDES_SIZE] = U32.pack(1)
+        with self.assertRaises(FormatError):
+            acp.inspect_pack_overrides()
         acp.set_pack_overrides(())
+        self.assertEqual(acp.inspect_pack_overrides(), ())
         self.assertNotIn(ProjectField.PACK_OVERRIDES, acp.table.fields)
         self.assertNotIn(ProjectField.PACK_OVERRIDES_SIZE, acp.table.fields)
 

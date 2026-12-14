@@ -526,6 +526,16 @@ Serialized function: `12:9`. Result: `BOOLEAN`.
 |---|---|---|
 | 1 | player | PLAYER |
 
+## `players.is_defeated`
+
+Check whether a player has been defeated.
+
+Serialized function: `12:7`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | player | PLAYER |
+
 ## `players.is_lord`
 
 Check if a Player is a Lord Player.
@@ -764,6 +774,16 @@ Serialized function: `48:6`. Result: `SIDE`.
 |---|---|---|
 | 1 | player | PLAYER |
 
+## `sides.sector`
+
+Read the current owner side of a sector.
+
+Serialized function: `48:7`. Result: `SIDE`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | sector | SECTOR |
+
 ## `sides.stack`
 
 Retrieve the Side of a Stack.
@@ -946,6 +966,26 @@ Serialized function: `12:31`. Result: `BOOLEAN`.
 |---|---|---|
 | 1 | structure | STRUCTURE |
 
+## `structures.is_explored`
+
+Check whether a structure has been explored.
+
+Serialized function: `12:161`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | structure | STRUCTURE |
+
+## `structures.is_landmark`
+
+Check whether a structure is a landmark.
+
+Serialized function: `12:97`. Result: `BOOLEAN`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | structure | STRUCTURE |
+
 ## `structures.is_valid`
 
 Check if a Structure is valid (not null).
@@ -955,6 +995,16 @@ Serialized function: `12:30`. Result: `BOOLEAN`.
 | Slot | Parameter | Type |
 |---|---|---|
 | 1 | structure | STRUCTURE |
+
+## `structures.sector`
+
+Read the home structure of a sector.
+
+Serialized function: `50:6`. Result: `STRUCTURE`.
+
+| Slot | Parameter | Type |
+|---|---|---|
+| 1 | sector | SECTOR |
 
 ## `text.localized_link`
 

@@ -2,14 +2,59 @@ import struct
 import unittest
 from uuid import UUID
 
-from aow4modkit.constants import ClassId, ProjectField
+from aow4modkit import with_figure_settings, with_form_trait_cost, with_strategic_figure_scale
+from aow4modkit.constants import ClassId, ProjectField, ResourceField
 from aow4modkit.errors import FormatError, ValidationError
-from aow4modkit.formats.binary import FieldTable, encode_string, decode_string, decode_strings
+from aow4modkit.formats.binary import FieldTable, U64, encode_string, decode_string, decode_strings
 from aow4modkit.formats.acp import ContentProject, native_version_components
 from aow4modkit.formats.rpk import ResourcePack, ResourceRecord
 
 
 class FormatTests(unittest.TestCase):
+    def test_form_trait_cost_preserves_identity_and_other_fields(self):
+        fields = {14: struct.pack("<i", 1), 50: b"category link"}
+        trait = ResourceRecord.create(ClassId.RACE_TRAIT, 101, "Example form trait", 0, {
+            ClassId.RACE_TRAIT: FieldTable({6: struct.pack("<i", 1), **fields}).write(),
+        })
+        original = trait.write()
+        zero = with_form_trait_cost(trait, 0)
+        flaw = with_form_trait_cost(zero, -1)
+        self.assertEqual(trait.write(), original)
+        self.assertEqual(zero.class_fields().fields, {6: bytes(4), **fields})
+        self.assertEqual(flaw.class_fields().fields, {6: struct.pack("<i", -1), **fields})
+        self.assertEqual(zero.resource_id, trait.resource_id)
+        self.assertEqual(zero.table.fields[ResourceField.URL], trait.table.fields[ResourceField.URL])
+        for invalid in (False, 0.02, 2**31):
+            with self.subTest(cost=invalid), self.assertRaises(ValidationError):
+                with_form_trait_cost(trait, invalid)
+
+    def test_figure_scale_and_canonical_settings_link_are_independent(self):
+        settings = ResourceRecord.create(0x470033, 100, "Default Horse", 9, {})
+        stale_link = FieldTable({
+            20: encode_string("[#0000000000000064]0\\2"),
+            22: U64.pack(100),
+            23: encode_string("Old name"),
+            98: b"opaque link data",
+        })
+        figure = ResourceRecord.create(0x460066, 101, "Horse figure", 0, {
+            53: stale_link.write(), 57: struct.pack("<f", 0.8), 58: struct.pack("<f", 1.2), 90: b"other",
+        })
+        original = figure.write()
+        linked = with_figure_settings(figure, settings)
+        scale = with_strategic_figure_scale(linked, 1.4)
+        self.assertEqual(figure.write(), original)
+        self.assertEqual(scale.table.fields, {
+            **figure.table.fields, 53: linked.table.fields[53], 58: struct.pack("<f", 1.4),
+        })
+        self.assertEqual(FieldTable.read(scale.table.fields[53]).fields, {
+            **stale_link.fields, 20: settings.table.fields[ResourceField.URL], 23: encode_string(settings.name),
+        })
+        for invalid in (False, 0, -1.0, float("nan"), 1e99, 1e-100):
+            with self.subTest(scale=invalid), self.assertRaises(ValidationError):
+                with_strategic_figure_scale(figure, invalid)
+        with self.assertRaises(ValidationError):
+            with_figure_settings(figure, figure)
+
     def test_native_project_tags_are_serialized_and_deduplicated(self):
         project = ContentProject.create(namespace="TAGS", name="Tags", description="",
             author="Tester", mod_id=UUID(int=1), packs=[], tags=("Mod", "Spells", "Diplomacy", "Mod"))

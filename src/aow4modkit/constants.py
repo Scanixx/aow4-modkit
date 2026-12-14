@@ -21,6 +21,7 @@ class ClassId(IntEnum):
     LOCALIZED_LINK_PRESET = 0x4778C0
     TRIGGER_SETTINGS = 0x47432E
     TOKEN = 0x470239
+    RACE_TRAIT = 0x473533
     ASCENSION_TRAIT = 0x475105
     HERO_SKILL = 0x471D55
     HERO_SKILL_BASE = 0x476E50
@@ -30,6 +31,10 @@ class ClassId(IntEnum):
     STORY_EVENT = 0x474393
     STORY_EVENT_BASE = 0x4774F0
     STORY_EVENT_CHOICE = 0x474397
+
+
+class FormTraitField(IntEnum):
+    POINT_COST = 6
 
 
 class StoryEventBaseField(IntEnum):
