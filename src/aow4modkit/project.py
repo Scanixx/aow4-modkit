@@ -34,6 +34,32 @@ def _hash(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def verify_package_archive(path: str | Path) -> dict:
+    """Verify ZIP integrity and the SHA-256 hashes declared by its manifest."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)):
+                raise ValidationError("ZIP contains duplicate members")
+            broken = archive.testzip()
+            if broken is not None:
+                raise ValidationError(f"ZIP CRC verification failed: {broken}")
+            manifest = json.loads(archive.read("manifest.json"))
+            hashes = manifest.get("payload_sha256") if isinstance(manifest, dict) else None
+            if not isinstance(hashes, dict) or not hashes:
+                raise ValidationError("Package manifest needs a nonempty payload_sha256 mapping")
+            for name, digest in hashes.items():
+                with archive.open(name) as member:
+                    actual = hashlib.file_digest(member, "sha256").hexdigest()
+                if actual != digest:
+                    raise ValidationError(f"Packaged file hash mismatch: {name}")
+    except KeyError as exc:
+        raise ValidationError(f"ZIP member required for verification is missing: {exc}") from exc
+    except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValidationError(f"Invalid ZIP or package manifest: {exc}") from exc
+    return manifest
+
+
 def _references(expr: Expr):
     if expr.data_type == DataType.RESOURCE_LINK:
         yield expr.value
@@ -344,11 +370,6 @@ def build(project: ModProject, output: str | Path, *, package: bool = True,
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
                 zipped.writestr(info, raw, compresslevel=9)
-        with zipfile.ZipFile(archive) as zipped:
-            if zipped.testzip() is not None:
-                raise ValidationError("ZIP CRC verification failed")
-            for name, digest in manifest["payload_sha256"].items():
-                if _hash(zipped.read(name)) != digest:
-                    raise ValidationError(f"Packaged file hash mismatch: {name}")
+        verify_package_archive(archive)
         archive.with_suffix(".zip.sha256").write_text(_hash(archive.read_bytes()) + "  " + archive.name + "\n", encoding="ascii")
     return BuildResult(directory, mod_directory, archive, compatibility)

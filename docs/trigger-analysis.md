@@ -99,10 +99,8 @@ The [strict trigger Python exporter](trigger-python-export.md) now consumes this
    setup counterparts already supported by the compiler are resolved by name.
 4. Script settings use field 0 for native context; 2 for once; 3/4 for enabled
    and active; 5 for the existing comment; and 11/12/13/14 for the four phases.
-5. A node's serialized identity is not a safe deduplication key. The original
-   Donate 0.14 input contains 428 repeated identities; the migrated input has
-   none. Both contain the same 8,266-node executable structure. This observation
-   alone does not establish an engine bug or prove any cache behavior.
+5. Serialized node identities can repeat within a graph. Preserve each
+   occurrence and use its structural path when comparing executable nodes.
 6. Native story choice IDs and visibility mode belong to the choice wrapper,
    not to the contained script. They remain distinct from array position.
 
@@ -136,8 +134,7 @@ dialog scripts, nonsequential choice IDs, setup types, disabled states, extra
 fields, unknown nodes/functions, malformed arguments/framing, limits, CLI
 compatibility, exact source ranges and output ownership.
 
-Our separate development audit compared both Donate 0.14 RPKs against the
-historical independent reader: 17 scripts, 8,266 nodes and 51,478 node-field
-ranges per input. All 41 existing model cases pass using the newly decoded
-graphs. Those historical tools are not runtime dependencies or SDK fixtures.
+For an independent audit, compare decoded scripts, executable nodes and
+field ranges with a separate reference reader. Replay representative graphs
+against expected outcomes.
 No game/editor execution or new save/multiplayer validation is implied.

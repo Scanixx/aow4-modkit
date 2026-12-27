@@ -15,7 +15,7 @@ SOURCE_DIRECTORIES = {"src", "docs", "examples", "tests", "tools"}
 ALLOWED_TOOLS = {"generate_reference.py", "package_source.py", "audit_distribution.py"}
 FORBIDDEN_PARTS = {"research", ".git", ".codex", ".agents", "__pycache__", "artifacts", "build", ".venv"}
 PRIVATE_MARKERS = (
-    re.compile(r"[A-Z]:[\\/](?:Users|SteamLibrary|AOW4 Mods)[\\/]", re.I),
+    re.compile(r"[A-Z]:[\\/](?:Users|SteamLibrary|(?:[\w .-]+ )?Mods)[\\/]", re.I),
     re.compile(r"/(?:Users|home)/[^/\s]+/"),
     re.compile(r"<(?:send_user_message_question_reply|environment_context|app-context)>"),
     re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----"),

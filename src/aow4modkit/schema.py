@@ -69,7 +69,7 @@ FUNCTIONS = {s.name: s for s in [
     _spec("variables.integer", T.VARIABLE_VALUE, VariableValueFunction.INTEGER, "Wrap an integer as a variable value.", value=T.INTEGER),
     _spec("variables.exists", T.BOOLEAN, B.VARIABLE_EXISTS, "Check whether a named variable exists in a pool.", pool=T.VARIABLE_POOL, name=T.VARIABLE_NAME),
     _spec("variables.set", T.ACTION, A.SET_VARIABLE, "Create or replace a variable in its pool.", pool=T.VARIABLE_POOL, name=T.VARIABLE_NAME, value=T.VARIABLE_VALUE),
-    # House traversal and removable cosmetic carriers verified in the vassal prototype.
+    # House and unit traversal, unit upgrades, hero traits and variable pools.
     _spec("integers.add", T.INTEGER, 5, "Add two integers.", left=T.INTEGER, right=T.INTEGER),
     _spec("comparisons.house", T.CONDITION, 37, "Compare two house references.", left=T.HOUSE, operator=T.COMPARISON, right=T.HOUSE),
     _spec("comparisons.race", T.CONDITION, 38, "Compare exact race identity.", left=T.RACE, operator=T.COMPARISON, right=T.RACE),

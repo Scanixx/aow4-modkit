@@ -13,9 +13,8 @@ projects whose authors have given you permission to adapt them. Preserve their
 credits and license notices. Converting a mod does not change ownership of its
 content or the terms under which it may be shared.
 
-Preview **0.1.0a6** adds form trait cost editing, typed ACP override inspection,
-strategic figure edits, and sector ownership functions used by Donate Spell.
-See the [0.1.0a6 release notes](docs/releases/0.1.0a6.md).
+Preview **0.1.0a7** adds mod ZIP verification and a helper for native
+equipment death drops. See the [0.1.0a7 release notes](docs/releases/0.1.0a7.md).
 
 Write named Python definitions, validate them, and build a mod folder and ZIP
 containing native ACP/RPK data. Python runs during the build, **not in the game**.
@@ -76,6 +75,7 @@ UUID. Keep that UUID and resource keys stable for later updates.
 - [Supported function signatures](docs/functions.md)
 - [Adding DLC and content definitions](docs/content-packs.md)
 - [Dismounted figures, provider exclusions and pack dependencies](docs/dismounted-figures.md)
+- [Hero equipment, loot eligibility and recruitment display](docs/hero-equipment.md)
 - [2.3.x compatibility and verification limits](docs/compatibility.md)
 - [Architecture and named constants](docs/architecture.md)
 - [Reviewing game/editor updates](docs/editor-updates.md)

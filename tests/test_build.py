@@ -10,7 +10,7 @@ import zipfile
 import struct
 import zlib
 
-from aow4modkit import ModProject, Trigger, actions, events, build, ValidationError
+from aow4modkit import ModProject, Trigger, actions, events, build, verify_package_archive, ValidationError
 from aow4modkit.cli import main, inspect_file
 from aow4modkit.formats.acp import ContentProject
 from aow4modkit.constants import ProjectField
@@ -72,6 +72,25 @@ class BuildTests(unittest.TestCase):
             with self.assertRaises(ValidationError):
                 build(project(), folder)
             self.assertEqual((target / "precious.txt").read_text(), "keep")
+
+    def test_verify_package_rejects_missing_or_changed_payload(self):
+        digest = hashlib.sha256(b"original").hexdigest()
+        manifest = {"payload_sha256": {"Example/asset.bin": digest}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Example.zip"
+            for content, error in ((b"original", None), (b"changed", "hash mismatch"), (None, "missing")):
+                with self.subTest(content=content):
+                    with zipfile.ZipFile(path, "w") as archive:
+                        archive.writestr("manifest.json", json.dumps(manifest))
+                        if content is not None:
+                            archive.writestr("Example/asset.bin", content)
+                    if error is None:
+                        self.assertEqual(verify_package_archive(path), manifest)
+                        with redirect_stdout(io.StringIO()):
+                            self.assertEqual(main(["verify-package", str(path)]), 0)
+                    else:
+                        with self.assertRaisesRegex(ValidationError, error):
+                            verify_package_archive(path)
 
     def test_path_like_folder_is_rejected(self):
         p = project(); p.folder = "../outside"

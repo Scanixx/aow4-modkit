@@ -6,8 +6,7 @@ CLB atlas/image files.
 
 ## Replacement map
 
-The observed Donate export previously preserved nine static values (761 bytes).
-They now have the following public API representations:
+The following public API constructors represent observed native field layouts.
 
 | Resource field | Bytes | Constructor |
 | --- | ---: | --- |
@@ -115,11 +114,9 @@ automatic decoder for every class or future game version.
 
 ## Evidence
 
-All nine original static values reconstruct byte for byte. A new complete
-source-only Donate build matches the previous ModKit RPK byte for byte. The
-historical independent reader also confirms the original reference's resource
-and script equivalence, including 17 scripts, 8,266 nodes and 41 model cases.
-The SDK tests use synthetic references and data; no game assets are distributed.
+SDK tests check byte reconstruction with synthetic references and data. For an
+authored pack, compare the reconstructed fields against the supplied reference
+and check trigger behavior with independent expected outcomes.
 These are offline checks, not a new engine test.
 
 Nonempty localized text and notification formatter contexts remain separate

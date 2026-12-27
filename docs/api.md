@@ -11,6 +11,11 @@ definition. `add_trigger(Trigger(...))` registers an owned global trigger.
 writes the artifact directory, reports and ZIP; it returns a `BuildResult`.
 Use `package=False` to omit the ZIP.
 
+`verify_package_archive(path)` checks an existing mod ZIP's CRC and the
+SHA-256 hashes listed in its manifest, then returns that manifest. Use
+`python -m aow4modkit verify-package <archive.zip>` for the same check without
+extracting the ZIP. A successful check establishes internal consistency.
+
 Important optional project fields:
 
 | Field | Purpose |
@@ -34,6 +39,8 @@ For native RPK overrides, provider unlocks and pack DLC gates, see
 [content packs](content-packs.md#override-existing-resources-in-a-native-pack).
 For figure scale, settings links, and dependency checks, see
 [dismounted figures](dismounted-figures.md).
+For the death-drop flag, equipment trigger data, and recruitment display,
+see [hero equipment and loot](hero-equipment.md).
 
 ## Expressions
 
@@ -63,18 +70,14 @@ Use `houses.side` and `sides.units` for the target vassals, then compare
 `races.of_unit` with the player's founding race and filter out dead units.
 Use absolute iterator indices for nested player, house and unit loops.
 
-Race Keeper Matters 0.0.17 verified a reversible cosmetic marker on 72 vassal
-units, including 12 heroes. It attached a dedicated upgrade to ordinary units
-and a dedicated trait to heroes, then removed those same resources to restore
-the appearance. The split-pack visual override uses the marker to gate only
-the graphic. The recipe leaves native transformations and bonuses in their
-existing records. The test confirmed the rendered appearance after restoration.
-Bonus totals and recruitable heroes were outside that test's verification.
+Use a dedicated upgrade for ordinary units and a dedicated trait for heroes
+as reversible cosmetic markers. A visual override can check the marker while
+the unit keeps its native gameplay properties. To restore the appearance,
+remove the same upgrade or trait.
 
-`units.has_trait` and `units.has_property` check assignments. Reading
-spellbook eye visibility or an evaluated graphics provider list from a trigger
-remains unverified. The registered functions support explicit HIDE and RESTORE
-logic with a caller-provided mode.
+`units.has_trait` and `units.has_property` check assignments. Use a
+caller-provided mode to control the marker. Reading spellbook eye visibility
+or an evaluated graphics provider list from a trigger remains unverified.
 
 ## Events and context
 
@@ -132,7 +135,7 @@ their schema is documented and verified.
 
 [Native static values](native-static-values.md) covers targeter bindings, requisite lists,
 army conditions, empty text contexts and atlas region/render parameters added in local
-0.1.0a4.dev3. These replace the nine opaque static fields in the Donate export.
+0.1.0a4.dev3. These types encode the documented fields directly.
 
 ## Typed text contexts
 

@@ -86,8 +86,5 @@ change. Compare typed fields, links, tag logic, localized parameters, node
 operations/slots/order, enable/once flags and persistent state names. Retain exact
 checks for unknown fields and gameplay data that should not change.
 
-More Secret Ascension Skills is the first local integration using these recipes.
-Its independent audit compares all eleven definitions against the original 0.4
-release and replays the nine victory and sixteen AI serialized-graph scenarios.
-This is offline equivalence evidence, not a replacement for game/save/Pantheon
-testing. The original released archive is retained unchanged.
+Check eligibility and startup guards with independent expected behavior cases.
+Verify save, Pantheon and in-game behavior separately from serialized graphs.

@@ -34,10 +34,8 @@ must be distinguished from original comments.
   whichever dictionary entry happens to be last.
 - Ascension and strategic resource recipes cover selected classes. They do not
   establish a schema for every record or every field of those classes.
-- The one-off Donate translator demonstrated named Python export for 17 scripts.
-  Its exact-input assertions, legacy readers, local research lookup and pinned
-  IDs must be removed from a general converter. It is development evidence, not
-  a reusable reader to ship unchanged.
+- The general converter derives identity and provenance from the supplied RPK
+  and profile. Project-specific IDs and assertions belong in project fixtures.
 - Current authoring constructors always emit particular enabled/active states,
   supported contexts, node slots and container layouts. A converter must check
   those limitations before promising an equivalent rebuild.
@@ -66,7 +64,7 @@ available, retain the original enclosing bytes and mark the range unresolved.
 Each decoded value carries its origin, for example:
 
 ```text
-store[0]/group[1]/resource[AD04202613000006]/class[474393]/field[4]/choice[1]
+store[0]/group[1]/resource[000000000000002A]/class[474393]/field[4]/choice[1]
 ```
 
 Preserve resource IDs, URLs and names separately. Do not infer that an index URL
@@ -131,7 +129,7 @@ is only partially understood. The complete IR remains the authoritative record
 of undecoded data; a partial readable export must say what it omits.
 
 Strict export may explicitly retain **known static** fields through documented
-`PreservedParameter` values, as Donate currently does. Report their number and
+`PreservedParameter` values. Report their number and
 location separately from fully decoded fields. Opaque executable nodes block
 strict export. Unknown fields are never silently dropped or replaced by zeros.
 
@@ -229,7 +227,7 @@ only on resource counts while ignoring unknown fields inside known resources.
    input. Only framing and generated node identity changes approved by the
    selected profile may be ignored. A plain re-encode need not have the same
    hash as the input; each claimed exception must be listed.
-4. **Behavior fixtures:** replay existing Donate and ascension model scenarios
+4. **Behavior fixtures:** replay representative branching and stateful scenarios
    using decoded/rebuilt graphs. Use independent expected cases, not just the
    same codec on both sides of a round trip.
 5. **Engine validation:** later manual editor/game tests; offline success does
@@ -258,8 +256,8 @@ Show where a trigger runs, what it reads/writes, which guards surround an action
 and which resources reference it. Build resource-level reverse references, not
 an EXE scanner. Test missing catalogs, colliding names, Unicode and missing MO.
 
-Accept when a reader can follow the Donate selection/transfer flow and the
-ascension eligibility/AI startup flow without reading binary field tables.
+Accept when a reader can follow a script's branches, state updates and
+resource references from the generated source.
 Partial exports must be obvious and cannot be packaged accidentally.
 
 ### Milestone 3: strict public-API export
@@ -314,9 +312,8 @@ within the current ModKit source, then assign the next preview version when the
 implemented scope is known. Do not claim a universal decompiler in that release.
 Documentation and CLI help must list supported classes, profile and limitations.
 
-First implementation target: **Milestone 1**, followed by a readable Donate
-trigger export. A complete-mod export is a later acceptance target, not a
-prerequisite for a useful reader.
+Milestone 1 delivers read-only analysis. Readable trigger and complete RPK
+export follow in later milestones.
 
 ## Local implementation update
 
@@ -326,13 +323,13 @@ for the strict class/metadata scope and remaining explicitly preserved static fi
 
 ## Static-structure implementation update
 
-Local 0.1.0a4.dev3 replaces all nine formerly preserved Donate static fields with
+Local 0.1.0a4.dev3 starts generating
 [typed native values](native-static-values.md). Exact field-byte reconstruction is verified.
 Unknown numeric meanings retain neutral field names; nonempty text formatter metadata
 remains separate. The earlier progress sections record historical milestones.
 
 ## Text-context implementation update
 
-Local 0.1.0a4.dev4 replaces the Donate resource/notification context hex with
-[typed text contexts](text-contexts.md). All 16 unique context values roundtrip
-exactly; translations and runtime variable pools remain separate concerns.
+Local 0.1.0a4.dev4 uses [typed text contexts](text-contexts.md) for supported
+resource and notification layouts. Translations and runtime variable pools
+are handled separately.

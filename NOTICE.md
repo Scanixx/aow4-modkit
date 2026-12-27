@@ -5,9 +5,7 @@ See the [GitHub releases](https://github.com/Scanixx/aow4-modkit/releases)
 for the current preview, earlier releases and distribution checksums.
 Repository: [Scanixx/aow4-modkit](https://github.com/Scanixx/aow4-modkit). It is not affiliated with or endorsed by Triumph Studios or Paradox.
 
-The implementation is extracted and rewritten from locally authored tools used
-for Donate Spell and More Secret Ascension Skills. It does not import those
-projects or require their archives, UUIDs, research files or installed copies.
+ModKit authoring and verification use the public SDK and the inputs supplied for each project.
 
 Small binary framing constants describe observed serializers. Content catalogs
 contain resource identifiers, descriptive names and link metadata, not resource

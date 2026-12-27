@@ -45,13 +45,11 @@ New binary classes require a schema and serializer, not only a new numeric ID.
 - Test wheel/source installation and the documented commands in a clean folder.
 - Add a Python version/platform CI matrix before broad compatibility claims.
 
-## Planned authoring migrations
+## Authoring migrations
 
-More Secret Ascension Skills 0.4 now has public-API authoring under its
-`source/` directory, independently compared to the unchanged original release.
-Donate Spell 0.14 also uses the public API and retains its reference archive. Keep historical ZIPs unchanged and
-compare resource meaning/behavior before switching released builds; changed
-binary field ordering alone is not necessarily a gameplay change.
+Use the public recipes for supported resources. Keep a reference archive
+and compare resource semantics and trigger behavior before switching a
+released build. Compare field ordering separately from gameplay behavior.
 
 Build and inspection commands create local artifacts. They do not publish a
 repository or upload game data.

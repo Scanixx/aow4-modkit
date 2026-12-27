@@ -1,9 +1,7 @@
 # Dismounted figures and modularity
 
-These authoring notes come from the No Mount Form Trait 0.1.7 mod and earlier
-More Standard Mounts tests. The helpers operate on observed AoW4 2.3 resource
-formats. Game behavior still depends on the surrounding unit, property and
-modularity records.
+These helpers operate on observed AoW4 2.3 resource formats. Game behavior
+depends on the surrounding unit, property and modularity records.
 
 ## Figure scale and settings
 
@@ -17,8 +15,8 @@ figure = with_figure_settings(figure, native_figure_settings)
 `with_strategic_figure_scale()` edits the strategic-map scale on a Figure
 with an explicit scale. Tactical scale is stored separately. In the native
 data, a regular horse Figure uses 1.2 on the strategic map. Human Infantry1
-and Human Archer use 1.4. No Mount uses 1.4 for normally mounted racial units
-that dismount, preserving the original tactical scale and formation.
+and Human Archer use 1.4. Use the scale of a comparable native infantry Figure
+as a reference and retain the original tactical scale and formation.
 
 `with_figure_settings()` writes the exact URL, ID and name from a loaded
 Figure Settings record into the Figure's existing link. This repairs cases
@@ -30,12 +28,11 @@ its final slot before referring to it.
 
 For conditional scaling, attach a Figure override through a dynamic unit
 property. Preserve the unit's figure descriptor and change only its figure
-link. No Mount gates that override on the trait marker and excludes active
-Cavalry, embarked units and the transformations that supply their own
-appearance. Gloom Strider, Naga and Merfolk use their native models and
-portraits. Merfolk replaces movement requisites and uses its own modularity
-provider. The sampled transformation records provide no evidence of a
-universal Merfolk scale of 1.4.
+link. Gate the override on the property that enables it. Exclude cases where
+other systems supply the figure, such as embarked units and transformations
+with their own models and portraits. Merfolk replaces movement requisites
+and uses its own modularity provider. Inspect the active Figure to determine
+its scale.
 
 ## Pack dependencies and shared records
 
@@ -57,29 +54,50 @@ Supply a mapping from pack filenames to `ResourcePack.dependencies` for the
 owned packs and the native packs they can reach. The cycle check follows both
 native and ACP-added links. Missing packs are treated as leaves and non-RPK
 assets are ignored. When investigating a newly added dependency, check from
-the affected pack. In the No Mount tests, a return path through the native
-figure packs stalled the game at startup. A later test could load the save
-but failed to construct its Figure until the settings links were resolved.
+the affected pack. A cycle through a native figure pack can prevent startup. Check Figure
+Settings links separately when a unit fails to load.
 
 Compare `(entry.pack, resource_id)` for the records two mods override.
 Native category unlocks and exclusions occupy different fields on the same
-record. More Standard Mounts extends the unlock list for its cosmetics.
-No Mount adds an exclusion provider for the dismounted preview. Removing the
-shared category overrides brought back mounted previews. Retaining both
-lists uses light handles for the cosmetic providers without declaring the
-other mod's RPKs as dependencies. This arrangement was tested with both
-mods active. Check the standalone setup and the intended load orders before
-making broader compatibility claims.
+record. A category override can carry both lists. A provider can be linked
+by identity without declaring its pack as an unconditional dependency when
+lookup is optional. Verify each mod in isolation and in the supported load
+orders.
 
 When splitting a new project from an older package, inventory record
 definitions and dependencies before removing unrelated content. Retain the
 resource IDs for records that carry forward. Make the owned record directory
 consecutive and update the full internal URLs whose slots changed.
-Keep the required base-game registration dependencies explicit. For No Mount,
-the form trait references the native Utility category in `FORMTRAITS_WORLD.RPK`.
-The change from Mounts to Utility preceded the split. Verify a new faction
-in the correct category as well as an edited faction that was saved with the
-old project identity.
+Keep the required base-game registration dependencies explicit. For a Utility trait, verify the category link in
+`FORMTRAITS_WORLD.RPK`. Check the faction designer with a new faction and
+with a faction saved under the previous project identity.
+
+## Research portraits
+
+In the observed AoW4 2.3 XAML, Arcane Research displays the research entry's
+`Icon` in `UI/Strategic/PlayerResearchOverviewScreen.xaml`. For a research
+entry that unlocks a unit, the research view model also exposes `HasUnitData`
+and `UnitData.Icon`. The latter uses the unit portrait code shared with city
+draft. A scoped Noesis style trigger can bind `Icon` to `{Binding UnitData.Icon}`
+for the intended research entry when `HasUnitData` is true. Keep the existing
+`{Binding Icon}` as the default for other entries. This route was verified
+in Arcane Research for both the mounted and dismounted versions of a unit.
+
+The faction designer's AI Tome Path uses the tome tooltip in
+`UI/Game/Tooltips/TomeTooltipView.xaml`. Its research entries can expose the
+same properties, but the designer builds a preview unit from the faction
+being created without the in-game player's rendering context. In the tested
+dismounted case, the icon stayed blank or clipped in the designer even when
+the binding worked in Arcane Research. `HasUnitData` signals that the unit
+view model exists. It does not confirm that its portrait can render in that
+context. No supported XAML binding was found that supplies the in-game
+portrait context or selects the designer's scene and camera. The game log
+did not identify the selected scene or camera.
+
+Test Arcane Research and AI Tome Path separately, including a mounted
+control. Match a localized display name only when the supported languages
+are accounted for. A full XAML file override can conflict with other
+overrides of the same view. These bindings are part of the game's UI.
 
 ## Preview, sound and animation limits
 
@@ -93,9 +111,6 @@ old project identity.
   MeleeCavalry audio component supplies no movement event. Removing mount
   sounds can therefore leave silent units. Separate testing is needed for
   an infantry sound override on both the strategic and tactical maps.
-- Subjugator's lance is part of its torso component. Editing the polearm
-  idle selector was followed by a crash while browsing Tier IV recruitment.
-  A local mesh offset caused parts of the inspected model to disappear.
-  Selecting the native `PikeInWorld` grip in a scoped test did not visibly
-  change the inspected pose. Treat these as diagnostic results. The ModKit
-  has no supported animation-graph or weapon replacement recipe for them.
+- Preview poses can depend on the torso component, grip and animation graph.
+  Verify both inspection and recruitment when experimenting with these records.
+  ModKit has no supported recipe for replacing weapons or animation graphs.

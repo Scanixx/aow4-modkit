@@ -25,10 +25,9 @@ Steam presence or a guessed executable filename.
 - Singular English MO catalogs; no plural/context authoring API yet.
 - Native project metadata and optional existing PNG thumbnails.
 
-The wire layouts and function IDs originate in local data inspection. Related
-gameplay paths were used by Donate Spell and More Secret Ascension Skills. User
-tests of those mods are evidence for their specific paths, not proof for every
-ModKit function or for the new standalone constructor on every 2.3 patch.
+Wire layouts and function IDs reflect observed game data. Offline validation
+covers the documented format profile. Test authored behavior in the target
+game build.
 
 The new SDK has offline tests. Its example needs a manual engine smoke test.
 No runtime validation is claimed for this workspace preview. No executable

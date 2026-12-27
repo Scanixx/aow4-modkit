@@ -2,7 +2,8 @@ import struct
 import unittest
 from uuid import UUID
 
-from aow4modkit import with_figure_settings, with_form_trait_cost, with_strategic_figure_scale
+from aow4modkit import (with_equipment_drop_on_death, with_figure_settings,
+                       with_form_trait_cost, with_strategic_figure_scale)
 from aow4modkit.constants import ClassId, ProjectField, ResourceField
 from aow4modkit.errors import FormatError, ValidationError
 from aow4modkit.formats.binary import FieldTable, U64, encode_string, decode_string, decode_strings
@@ -11,6 +12,27 @@ from aow4modkit.formats.rpk import ResourcePack, ResourceRecord
 
 
 class FormatTests(unittest.TestCase):
+    def test_equipment_drop_on_death_changes_only_the_flag(self):
+        base_class, item_class = 0x471D18, 0x471D25
+        unrelated = {12: b"slot flags", 17: b"item tags"}
+        item = ResourceRecord.create(item_class, 101, "Example equipment", 0, {
+            base_class: FieldTable(unrelated).write(),
+            item_class: FieldTable({6: b"properties"}).write(),
+        })
+        original = item.write()
+        enabled = with_equipment_drop_on_death(item, True)
+        disabled = with_equipment_drop_on_death(enabled, False)
+        self.assertEqual(item.write(), original)
+        self.assertEqual(FieldTable.read(enabled.table.fields[base_class]).fields, {7: b"\x01", **unrelated})
+        self.assertEqual(FieldTable.read(disabled.table.fields[base_class]).fields, {7: b"\x00", **unrelated})
+        self.assertEqual({key: value for key, value in disabled.table.fields.items() if key != base_class},
+                         {key: value for key, value in item.table.fields.items() if key != base_class})
+        with self.assertRaises(ValidationError):
+            with_equipment_drop_on_death(item, 0)
+        enabled.table.fields[base_class] = FieldTable({7: b"\x02"}).write()
+        with self.assertRaises(ValidationError):
+            with_equipment_drop_on_death(enabled, False)
+
     def test_form_trait_cost_preserves_identity_and_other_fields(self):
         fields = {14: struct.pack("<i", 1), 50: b"category link"}
         trait = ResourceRecord.create(ClassId.RACE_TRAIT, 101, "Example form trait", 0, {
@@ -123,6 +145,26 @@ class FormatTests(unittest.TestCase):
     def test_unsupported_pack_is_not_silently_accepted(self):
         with self.assertRaises(FormatError):
             ResourcePack.read(b"RPK\x00" + bytes(180))
+
+    def test_growing_utf8_name_preserves_other_rpk_records(self):
+        records = [
+            ResourceRecord.create(ClassId.TRIGGER, 123, "First", 0, {ClassId.TRIGGER: b"\x00"}),
+            ResourceRecord.create(ClassId.TRIGGER, 456, "Second", 1, {ClassId.TRIGGER: b"\x00"}),
+        ]
+        original = ResourcePack.create("EXAMPLE.RPK", records).write()
+        pack = ResourcePack.read(original)
+        store, group, index, record = next(pack.records())
+        name = "Offline ověření — " + "žluťoučký kůň " * 50
+        fields = {**record.table.fields, ResourceField.NAME: encode_string(name)}
+        record.table.fields[ResourceField.NAME] = fields[ResourceField.NAME]
+        pack.replace_record(store, group, index, record)
+
+        updated = ResourcePack.read(pack.write())
+        updated.verify_roundtrip()
+        first, second = [record for *_, record in updated.records()]
+        self.assertEqual(first.table.fields, fields)
+        self.assertEqual(first.resource_id, 123)
+        self.assertEqual(second.write(), list(ResourcePack.read(original).records())[1][-1].write())
 
     def test_duplicate_resource_ids_fail_before_output(self):
         r = ResourceRecord.create(ClassId.TRIGGER, 123, "Test", 0, {ClassId.TRIGGER: b"\x00"})

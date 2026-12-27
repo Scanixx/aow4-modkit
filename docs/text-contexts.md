@@ -37,7 +37,7 @@ does not execute this Python module.
 
 `TextContextStyle.FORMATTED` is the ordinary key-plus-formatter layout.
 `DIALOG` adds the observed dialog wrapper and empty auxiliary list. `KEY_ONLY`
-stores only the key, as used by Donate's notification title/body.
+stores only the localization key.
 `TextContext.notification()` selects `KEY_ONLY` with a wide field directory,
 matching those observed notification contexts. These are storage forms, not a
 complete classification of every possible game UI text.
@@ -91,25 +91,13 @@ change a generated mod. Manifest file hashes describe the initial export.
 The analysis decoder may still retain original bytes as provenance; that
 provenance is not needed by the template-free build.
 
-## Donate observations and limits
+## Observations and limits
 
-The complete Donate export has 14 distinct resource text contexts and two
-notification text contexts. Two resource definitions use the same description
-key with different formatter metadata; they remain separate definitions.
+Contexts with the same localization key can carry different formatter
+metadata. Preserve each definition independently. Formatter metadata can
+contain strings inherited from a template. Check actual gameplay values
+through the resource fields and trigger logic that control them.
 
-Observed formatter entries include global hyperlink tokens, stored mana/casting
-strings and a stored vision string inherited from source templates. They are
-preserved exactly. Their presence does not establish the spell's actual cost,
-vision effect or other current gameplay behavior. This API exposes recorded
-strings without evaluating whether an individual value is cached or overridden.
-
-Donate's two notification contexts are key-only. The sender/unit names are
-provided separately by existing trigger variable-pool operations and referenced
-by the MO message placeholders. They are not additional hidden formatter values
-inside the notification contexts. Text context support does not change transfer
-logic, variable lifetime, notification icons, locations or translations.
-
-All 16 original context values reconstruct byte for byte. The complete RPK
-matches the previous SDK build byte for byte; the independent historical reader
-also confirms reference resource/script equivalence and all 41 model cases.
-An extracted-wheel build needs no original RPK. No new engine test is implied.
+For a key-only notification, provide runtime substitutions through the
+trigger variable pool and reference them in the translated message. Verify
+the localization key and substitutions separately.

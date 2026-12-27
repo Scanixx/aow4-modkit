@@ -143,10 +143,9 @@ template-independent definition construction, missing context/definitions,
 strict failures, external link URLs, localized formatter bytes, setup scripts,
 choice IDs, edited source detection, output ownership and deterministic rebuilds.
 
-Donate validation additionally uses the retained independent binary reader and
-existing behavior model, rather than relying only on the exporter and decoder
-agreeing with one another. Exported Python and original mod data stay outside
-the SDK's distributed fixtures. The public 0.1.0a3 assets remain unchanged.
+Validate representative exports against an independent reader or behavior
+model. Use separate expected results for execution paths that matter to the
+project. The SDK's distributed fixtures use synthetic data.
 
 ## Complete RPK scope
 

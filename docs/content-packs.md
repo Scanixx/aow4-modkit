@@ -107,10 +107,10 @@ the ACP. Read the corresponding native RPK when you need the original payload.
 Use `with_form_trait_cost(trait, 0)` to return a native form trait record
 with an explicit zero point cost. The API writes a signed 32-bit integer to
 field 6 of the race trait class (`0x473533`) and preserves its identity,
-category and other fields. Native Flaws use negative costs. No Mount 0.1.12
-was verified in the faction designer with zero cost under Utility and after
-saving and reopening a faction. Field 14 is separate from cost. Changing or
-omitting it hid No Mount in the designer.
+category and other fields. Native Flaws use negative costs.
+Field 14 is separate from cost. Preserve it when editing a trait's cost.
+Verify zero-cost traits in the faction designer and after reopening a saved
+faction.
 
 ```python
 from aow4modkit import (
@@ -140,9 +140,8 @@ rider rig. Version 0.1 also adds the Ice Spider provider to matching lists.
 
 For an existing category exclusion list, use
 `add_modularity_provider_exclusion(category, source_provider_id, provider)`.
-It preserves the category's unlock list. For example, No Mount uses a scoped
-provider in the exclusion lists of mount categories, while More Standard
-Mounts adds cosmetic providers to the unlock lists of the same categories.
+The unlock and exclusion lists are independent fields on the same category.
+An existing unlock list is preserved when a provider exclusion is added.
 
 Use an independent provider pack when a native host needs to depend on your
 provider. If the provider pack depends back on that host, even through
@@ -155,14 +154,14 @@ check. When several mods override the same native resource, include their
 changes in a compatibility review because each override replaces its record
 as a whole.
 
-See [dismounted figures](dismounted-figures.md) for a dependency check and the
-lessons from splitting No Mount into its own project.
+See [dismounted figures](dismounted-figures.md) for a dependency check and
+guidance on extracting content into a standalone pack.
 
 `ResourcePack.required_features` reads the native pack feature keys.
 `ResourcePack.set_required_features(...)` writes them on an individual RPK.
-More Standard Mounts gates the armored-horse and its provider RPKs with the
-same Thrones of Blood feature key. This is separate from project dependency
-reporting, Steam metadata and the in-game check without the DLC.
+Apply the relevant feature key to each optional content and provider pack
+that requires it. Project dependency reporting and Steam metadata are
+configured separately. Test the build with and without the DLC.
 
 ## Compatibility reports for players
 

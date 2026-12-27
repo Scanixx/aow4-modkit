@@ -11,7 +11,7 @@ from .formats.acp import ContentProject
 from .formats.binary import decode_string
 from .formats.rpk import ResourcePack
 from .constants import ProjectField, ResourceField
-from .project import ModProject, build, TOOL_VERSION
+from .project import ModProject, build, TOOL_VERSION, verify_package_archive
 from .schema import FUNCTIONS
 from .templates import HELLO_SOURCE
 from .profiles import DEFAULT_PROFILE, PROFILES, get_profile
@@ -77,6 +77,8 @@ def main(argv=None) -> int:
     inspector.add_argument("file", type=Path)
     inspector.add_argument("--profile", default=DEFAULT_PROFILE.key)
     inspector.add_argument("--detail", action="store_true", help="Decode registered RPK trigger locations as analysis JSON")
+    verifier = commands.add_parser("verify-package", help="Check a mod ZIP and its manifest hashes without extracting")
+    verifier.add_argument("archive", type=Path)
     decoder = commands.add_parser("decode", help="Write nonexecuting RPK trigger analysis, exact input copy and readable outlines")
     decoder.add_argument("file", type=Path)
     decoder.add_argument("--profile", default=DEFAULT_PROFILE.key)
@@ -118,6 +120,9 @@ def main(argv=None) -> int:
             (directory / "mod.py").write_text(HELLO_SOURCE.format(mod_id=uuid4()), encoding="utf-8")
             (directory / "README.md").write_text("# Your first mod\n\nEdit `mod.py`, then run `python -m aow4modkit package mod.py`.\nSee the ModKit quickstart for installation, test and removal instructions.\n", encoding="utf-8")
             print(f"Created {directory / 'mod.py'} with a fresh UUID. Edit its name, folder and author.")
+        elif args.command == "verify-package":
+            manifest = verify_package_archive(args.archive)
+            print(json.dumps({"archive": str(args.archive), "verified_files": len(manifest["payload_sha256"])}))
         elif args.command == "inspect":
             if args.detail:
                 from .analysis import read_pack

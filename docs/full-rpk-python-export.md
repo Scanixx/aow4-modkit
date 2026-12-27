@@ -7,9 +7,6 @@ This workflow helps you migrate your own existing mod into editable Python
 and continue its development with ModKit. For another author's project, work
 with their permission and retain its credits and license notices.
 
-Local development feature in **0.1.0a4.dev5**. Nothing in this development
-revision is published. The current public release remains 0.1.0a3.
-
 ## Workflow
 
 From the SDK source root:
@@ -48,7 +45,7 @@ are explicitly permitted through `--allow-changes`.
 - `resource_texts.py`, `localized_texts.py`: public API text definitions with typed contexts.
 - `resource-texts.json`, `localized-links.json`: readable snapshots of those text definitions.
 - `resource-links.json`: explicit script resource links.
-- Named static-value constructors in `resources/*.py`; no static hex sidecar is needed for Donate.
+- Named static-value constructors in `resources/*.py`.
 - `preserved-parameters.json` is emitted only if legacy opaque values remain.
 - `build.py`, `README.md`, `pack-export-manifest.json`: usage, context and hashes.
 
@@ -129,11 +126,9 @@ resource IDs are checked), and the resulting RPK payload length.
 public convenience API behind CLI and the generated build.py. It explicitly
 loads trusted Python and protects unowned or modified output files.
 
-The Donate export was independently compared using the historical reader:
-nine resources, 17 scripts and 8,266 nodes match; all 41 behavior-model scenarios
-pass. The newly constructed RPK also matches the existing ModKit migration's
-RPK byte for byte. Its checksum differs from the older reference RPK because
-known framing and generated identities changed. No new engine test is implied.
+For an independent check, compare rebuilt resource fields and script graphs
+with a reference reader. Investigate checksum differences at the field level
+to distinguish framing and generated identities from changes to behavior.
 
 Synthetic tests additionally block **all RPK file reads during construction**,
 exercise nonsequential choice IDs, explicit dependency order, missing context,
@@ -141,4 +136,4 @@ unknown/extra fields, typed static data, legacy authoring compatibility, optiona
 ownership. The SDK distribution uses synthetic fixtures, not full game/mod data.
 
 See [Ascension-resource export](ascension-python-export.md) for the strict additional
-scope and offline MSAS verification.
+scope and verification steps.

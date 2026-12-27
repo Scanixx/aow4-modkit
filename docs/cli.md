@@ -9,6 +9,7 @@ Run `python -m aow4modkit --help`. An installed console entry point named
 | `validate SOURCE.py` | Execute trusted source and validate/compile in memory |
 | `build SOURCE.py` | Write mod directory and reports, without ZIP |
 | `package SOURCE.py` | Write mod directory, reports, ZIP and SHA-256 sidecar |
+| `verify-package FILE.zip` | Check ZIP CRCs and the presence and SHA-256 digests of files declared in the manifest |
 | `inspect FILE.rpk` | Print resource metadata, IDs, URLs and dependencies |
 | `inspect FILE.acp` | Print project metadata summary |
 | `functions` | Print Markdown reference from the current function registry |

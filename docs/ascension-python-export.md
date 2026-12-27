@@ -54,17 +54,13 @@ require a separate typed recipe rather than relaxing validation.
 
 ## Verification
 
-The local More Secret Ascension Skills 0.4 export constructs all 11 records and
-two global scripts (317 nodes) without a template. The new RPK is byte-identical
-to its previous SDK migration and semantically equal to the retained original.
-The independent historical reader confirms all resources; nine victory and
-16 AI-startup model scenarios pass. This includes founding-race eligibility,
-inherited AI transformations and their original startup/idempotence guards.
+Compare the rebuilt records and trigger graphs against a supplied reference
+RPK. Test eligibility, startup guards and repeated execution with independent
+expected outcomes.
 
-SDK tests use synthetic tags, UUIDs and resources. No game/mod assets or full
-MSAS payload are included in SDK distributions. An extracted-wheel build needs
-only generated Python and the SDK; game files, legacy tools and an installed
-SDK are unnecessary. This does not imply a new game/Pantheon/multiplayer test.
+SDK tests use synthetic tags, UUIDs and resources. A build from an extracted
+wheel uses the generated Python and the SDK. Test engine, Pantheon and
+multiplayer behavior separately.
 
 MO translations and thumbnail/image assets are external to this RPK-only
 workflow. Pack dependencies are retained explicitly. The exporter does not

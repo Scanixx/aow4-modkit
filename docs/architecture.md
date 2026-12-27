@@ -6,8 +6,8 @@ Python source -> typed expressions -> trigger compiler -> ACP/RPK/MO files
 Content JSON -> used refs/DLC ----------+-> compatibility -----+-> ZIP
 ```
 
-The public package never imports the old workspace's `tools`, Donate Spell or
-More Secret Ascension Skills. No old ZIP or installed mod is a build template.
+Builds use the authored project, its declared assets and optional content catalogs.
+Reference RPKs can be supplied separately for export or verification.
 
 | Module | Responsibility |
 |---|---|

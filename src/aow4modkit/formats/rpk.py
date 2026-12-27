@@ -145,7 +145,7 @@ class ResourcePack:
 
     @property
     def required_features(self) -> list[str]:
-        """Native feature keys that gate this pack, as used for DLC mount packs."""
+        """Native feature keys that gate loading of this pack."""
         return decode_strings(self.table.fields.get(PackField.REQUIRED_FEATURES, U32.pack(0)))
 
     def set_required_features(self, features: list[str] | tuple[str, ...]) -> None:

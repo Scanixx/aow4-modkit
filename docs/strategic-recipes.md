@@ -47,26 +47,21 @@ live result during gameplay.
 ## Cleared, unannexed Ancient Wonders
 
 `structures.domain_structure` reads the domain's city or outpost. A sector can
-have a current owner even when this lookup has no result. Donate Spell 0.17
-uses the following fallback when the cast is outside a city or outpost domain.
+have a current owner even when this lookup has no result. Use the following
+sector checks when the target is outside a city or outpost domain.
 
 | API function | Role |
 |---|---|
 | `structures.sector(sector=...)` | Resolve the sector's home structure. Validate the reference with `structures.is_valid` before using it. |
 | `structures.is_landmark(structure=...)` | Require an Ancient Wonder's landmark structure. |
 | `structures.is_explored(structure=...)` | Check the structure's explored state separately from ownership. |
-| `sides.sector(sector=...)` | Read the current province owner for this fallback, including after a sale. |
-| `players.is_defeated(player=...)` | Exclude defeated recipients after resolving and validating the player. |
+| `sides.sector(sector=...)` | Read the current province owner, which can change independently of exploration. |
+| `players.is_defeated(player=...)` | Check whether the resolved and validated owner has been defeated. |
 
-For a delayed action such as a unit picker, capture the landmark and recipient
-side when the spell is cast. At confirmation, verify the same landmark and
-current owner and recheck visibility, the formal alliance and player status.
-If the sector changes hands while the picker is open, reject that selection.
-A subsequent cast can resolve the new owner.
-
-The author verified the cleared, unannexed Wonder path in-game in Donate Spell
-0.17. A sale between allies and a sale during the picker were also covered by
-offline fixtures with explicit ownership lookup results.
+If a command relies on the target's ownership, record the landmark and owner
+at selection. Resolve both again before applying the effect. Recheck any
+eligibility conditions used by the command, such as visibility or diplomatic
+status. Test with an ownership change between selection and confirmation.
 
 ## Embedded scripts and choices
 
@@ -83,9 +78,8 @@ choice = DialogChoice(list_id=0, text=LocalizedText("EXAMPLE@CLOSE"),
 
 The last example is a fragment inside an authored event, not a complete mod.
 Choice IDs are explicit and unique in 0..254. The serialized list's next free
-ID is computed from the highest choice ID. `visibility_mode=4` preserves the
-mode used by the verified Donate selection dialog. Other numeric modes can be
-serialized, but the toolkit does not certify their UI behavior.
+ID is computed from the highest choice ID. `visibility_mode=4` matches an
+observed native dialog layout. Verify numeric visibility modes in the game UI.
 
 `Script` uses native event context 2 and can omit events. It cannot be added as
 a global project trigger. Scripts compiled into one event share a node identity
@@ -128,13 +122,7 @@ New projects should normally use automatically inferred dependencies.
 
 ## Verification boundary
 
-Donate Spell 0.14 was rebuilt with these public types and compared independently
-with its reference release: nine resources, 17 scripts and 8,266 executable
-nodes match in meaning, with 41 offline behavior cases. Icon/atlas bytes,
-localization, ACP field values, metadata and dependency order remain unchanged.
-Generated node identities and field-table framing differ.
-
-The migrated project is a separate example outside the SDK distribution because
-it includes game-derived artwork. The SDK contains no dependency on that project
-or its development translator. Offline comparison does not prove new engine,
-save or multiplayer behavior. A rebuilt package still needs an in-game test.
+Compare rebuilt resources and trigger graphs with a reference package. Check
+localization, atlas and icon bytes, ACP fields and dependency order separately.
+Test targeting and confirmation in the game, including relevant saves and
+multiplayer scenarios.
